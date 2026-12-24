@@ -31,7 +31,7 @@ python3 -m http.server 8080     # → http://localhost:8080
 ```
 
 검증: Playwright(Chromium)로 데스크톱 1440×900 · 모바일 390×844에서 콘솔·페이지 에러 0, 요청 실패 0, 가로 오버플로 0 확인.
-자동 스냅샷 검증: `python3 tools/verify_auto.py` (로컬) · `python3 tools/verify_auto.py --live` (공개 Pages).
+자동 스냅샷 회귀 검증: 로컬 작업 사본의 `tools/verify_auto.py` (로컬 서버 기본, `--live`는 공개 Pages 대상).
 
 ## 자동 갱신 파이프라인 (서버 없음 · GitHub Actions)
 
