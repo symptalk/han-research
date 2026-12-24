@@ -1,37 +1,37 @@
 {
-  "as_of": "2026-12-25T01:54:59+09:00",
+  "as_of": "2026-12-25T02:01:49+09:00",
   "source": "Yahoo Finance (yfinance) · Frankfurter fallback",
   "values": {
     "us10y": 5.03,
     "dxy": 106.09,
-    "usdkrw": 1333.34,
+    "usdkrw": 1332.79,
     "ndx_dev": 1.48,
-    "spx_dd": -5.29,
-    "vix": 15.0
+    "spx_dd": -5.27,
+    "vix": 14.98
   },
   "watchlist": {
     "AAPL": {
-      "price": 344.75,
+      "price": 344.76,
       "high52": 360.83,
       "date": "2026-12-24"
     },
     "GOOGL": {
-      "price": 293.07,
+      "price": 292.79,
       "high52": 408.61,
       "date": "2026-12-24"
     },
     "QQQ": {
-      "price": 682.32,
+      "price": 682.35,
       "high52": 762.86,
       "date": "2026-12-24"
     },
     "IVV": {
-      "price": 742.45,
+      "price": 742.66,
       "high52": 785.03,
       "date": "2026-12-24"
     },
     "SCHD": {
-      "price": 34.77,
+      "price": 34.79,
       "high52": 36.38,
       "date": "2026-12-24"
     },
@@ -64,12 +64,12 @@
     "vix": "2026-12-24"
   },
   "crisis_score": {
-    "total": 325,
+    "total": 324,
     "stage": "주의",
     "subs": {
       "rates": 137,
       "ndx": 47,
-      "krw": 67,
+      "krw": 66,
       "spx": 53,
       "vix": 21
     }
