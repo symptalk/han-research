@@ -1,49 +1,49 @@
 {
-  "as_of": "2026-12-25T02:01:49+09:00",
+  "as_of": "2026-12-25T07:41:41+09:00",
   "source": "Yahoo Finance (yfinance) · Frankfurter fallback",
   "values": {
     "us10y": 5.03,
-    "dxy": 106.09,
-    "usdkrw": 1332.79,
-    "ndx_dev": 1.48,
+    "dxy": 106.06,
+    "usdkrw": 1332.98,
+    "ndx_dev": 1.33,
     "spx_dd": -5.27,
-    "vix": 14.98
+    "vix": 14.82
   },
   "watchlist": {
     "AAPL": {
-      "price": 344.76,
+      "price": 345.67,
       "high52": 360.83,
       "date": "2026-12-24"
     },
     "GOOGL": {
-      "price": 292.79,
+      "price": 292.91,
       "high52": 408.61,
       "date": "2026-12-24"
     },
     "QQQ": {
-      "price": 682.35,
+      "price": 680.84,
       "high52": 762.86,
       "date": "2026-12-24"
     },
     "IVV": {
-      "price": 742.66,
+      "price": 742.88,
       "high52": 785.03,
       "date": "2026-12-24"
     },
     "SCHD": {
-      "price": 34.79,
+      "price": 34.82,
       "high52": 36.38,
       "date": "2026-12-24"
     },
     "005380": {
-      "price": 316500,
+      "price": 326500,
       "high52": 783000,
-      "date": "2026-12-23"
+      "date": "2026-12-24"
     },
     "000270": {
-      "price": 109900,
+      "price": 111500,
       "high52": 212500,
-      "date": "2026-12-23"
+      "date": "2026-12-24"
     }
   },
   "field_status": {
@@ -64,14 +64,14 @@
     "vix": "2026-12-24"
   },
   "crisis_score": {
-    "total": 324,
+    "total": 325,
     "stage": "주의",
     "subs": {
       "rates": 137,
-      "ndx": 47,
+      "ndx": 49,
       "krw": 66,
       "spx": 53,
-      "vix": 21
+      "vix": 20
     }
   }
 }
