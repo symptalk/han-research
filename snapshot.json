@@ -1,13 +1,77 @@
 {
-  "as_of": "2026-12-04 14:13 KST",
-  "label": "기준 스냅샷: 2026-12-04 (수동 갱신 가능)",
-  "source": "CNBC 실시간 시세 기준 · 2026-12-04 14:13:39 KST 저장값",
+  "as_of": "2026-12-25T01:54:59+09:00",
+  "source": "Yahoo Finance (yfinance) · Frankfurter fallback",
   "values": {
-    "us10y": 5.07,
-    "dxy": 105.08,
-    "ndx_dev": -3.8,
-    "usdkrw": 1317.53,
-    "spx_dd": -5.3,
-    "vix": 18.46
+    "us10y": 5.03,
+    "dxy": 106.09,
+    "usdkrw": 1333.34,
+    "ndx_dev": 1.48,
+    "spx_dd": -5.29,
+    "vix": 15.0
+  },
+  "watchlist": {
+    "AAPL": {
+      "price": 344.75,
+      "high52": 360.83,
+      "date": "2026-12-24"
+    },
+    "GOOGL": {
+      "price": 293.07,
+      "high52": 408.61,
+      "date": "2026-12-24"
+    },
+    "QQQ": {
+      "price": 682.32,
+      "high52": 762.86,
+      "date": "2026-12-24"
+    },
+    "IVV": {
+      "price": 742.45,
+      "high52": 785.03,
+      "date": "2026-12-24"
+    },
+    "SCHD": {
+      "price": 34.77,
+      "high52": 36.38,
+      "date": "2026-12-24"
+    },
+    "005380": {
+      "price": 316500,
+      "high52": 783000,
+      "date": "2026-12-23"
+    },
+    "000270": {
+      "price": 109900,
+      "high52": 212500,
+      "date": "2026-12-23"
+    }
+  },
+  "field_status": {
+    "us10y": "live",
+    "dxy": "live",
+    "usdkrw": "live",
+    "ndx_dev": "live",
+    "spx_dd": "live",
+    "vix": "live"
+  },
+  "stale_fields": [],
+  "field_dates": {
+    "us10y": "2026-12-24",
+    "dxy": "2026-12-24",
+    "usdkrw": "2026-12-24",
+    "ndx_dev": "2026-12-24",
+    "spx_dd": "2026-12-24",
+    "vix": "2026-12-24"
+  },
+  "crisis_score": {
+    "total": 325,
+    "stage": "주의",
+    "subs": {
+      "rates": 137,
+      "ndx": 47,
+      "krw": 67,
+      "spx": 53,
+      "vix": 21
+    }
   }
 }

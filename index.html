@@ -87,7 +87,7 @@
             <div class="eyebrow">Module 1</div>
             <h2>우량주 급락 레이더 <span class="h2-sub">3줄 필터 · 30/30/40 분할</span></h2>
           </div>
-          <div class="sec-note" id="dipNote">참고 스냅샷: 2026-12-24 종가 (kerndot·KIS) — 직접 수정하세요</div>
+          <div class="sec-note" id="dipNote">페이지 열 때 snapshot.json 자동 반영 · 카드에서 직접 수정 가능</div>
         </div>
 
         <div class="card addbar">
@@ -100,7 +100,7 @@
             </label>
             <button class="btn btn-primary" type="submit" id="btnAdd">+ 추가</button>
           </form>
-          <p class="hint">가격은 자동으로 받아오지 않습니다. 각 카드에 현재가·고점가를 직접 입력하면 낙폭·구간·신호가 즉시 계산됩니다.</p>
+          <p class="hint">페이지를 열면 <code>snapshot.json</code>의 최신 종가·52주 고점이 매칭되는 종목에 자동 반영됩니다(직접 수정한 카드는 유지). 새로 추가한 종목은 현재가·고점가를 직접 입력하면 낙폭·구간·신호가 즉시 계산됩니다.</p>
         </div>
 
         <!-- 켈리 포지션 사이징 -->
@@ -287,7 +287,10 @@
             <div class="eyebrow">Module 3 · 출격 타이밍 계기판</div>
             <h2>경제위기 1000점 레이더</h2>
           </div>
-          <span class="meta-chip" id="crisisMeta">기준 스냅샷: 2026-12-04 (수동 갱신 가능)</span>
+          <div class="crisis-head-right">
+            <span class="badge badge-auto" id="crisisAutoBadge" hidden></span>
+            <span class="meta-chip" id="crisisMeta">기준 스냅샷: 2026-12-04 (수동 갱신 가능)</span>
+          </div>
         </div>
 
         <div class="score-row">

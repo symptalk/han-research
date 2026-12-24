@@ -56,6 +56,37 @@
     var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     return p.replace(/\//g, '-');
   }
+  function kstMonthDay(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return null;
+    var p = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit' }).formatToParts(d);
+    var g = function (t) { var f = p.filter(function (x) { return x.type === t; })[0]; return f ? f.value : ''; };
+    return g('month') + '-' + g('day');
+  }
+  function mdOf(s) {
+    if (typeof s !== 'string' || !s) return null;
+    var m = s.match(/^\d{4}-(\d{2})-(\d{2})/);
+    if (m) return m[1] + '-' + m[2];
+    var t = Date.parse(s);
+    if (isFinite(t)) return kstMonthDay(s);
+    var m2 = s.match(/(\d{1,2})[\/.\-](\d{1,2})/);
+    return m2 ? ('0' + m2[1]).slice(-2) + '-' + ('0' + m2[2]).slice(-2) : null;
+  }
+  function parseAsOfTs(s) {
+    if (typeof s !== 'string' || !s.trim()) return null;
+    var t = Date.parse(s.trim());
+    if (isFinite(t)) return t;
+    var m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2})[:.](\d{2}))?/);
+    if (m) {
+      var d = new Date(+m[1], +m[2] - 1, +m[3], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0);
+      return isNaN(d.getTime()) ? null : d.getTime();
+    }
+    return null;
+  }
+  function asOfLabel(s) {
+    if (typeof s !== 'string' || !s.trim()) return '';
+    return isFinite(Date.parse(s.trim())) ? kst(s) : s;
+  }
   function shortWon(n) {
     n = Math.round(Number(n) || 0);
     if (n >= 1e8) {
@@ -81,10 +112,12 @@
         asOf: snap.as_of,
         source: snap.source,
         customAt: null,
-        krwFetch: null
+        krwFetch: null,
+        lastAutoSnapshot: null,
+        autoStale: []
       },
       watchlist: DATA.watchlist.map(function (w) {
-        return Object.assign({}, w, { eventType: 'review', filters: [false, false, false], editedAt: null });
+        return Object.assign({}, w, { eventType: 'review', filters: [false, false, false], editedAt: null, autoAsOf: null });
       }),
       calc: { ticker: DATA.calc.ticker, peak: null, budget: DATA.calc.budget, capPct: DATA.calc.capPct },
       kelly: { winRatePct: DATA.kelly.winRatePct, avgWinPct: DATA.kelly.avgWinPct, avgLossPct: DATA.kelly.avgLossPct, mode: DATA.kelly.mode },
@@ -109,7 +142,8 @@
       priceSource: typeof w.priceSource === 'string' ? w.priceSource : null,
       eventType: ['temporary', 'review', 'structural'].indexOf(w.eventType) >= 0 ? w.eventType : 'review',
       filters: [0, 1, 2].map(function (i) { return !!(w.filters && w.filters[i]); }),
-      editedAt: typeof w.editedAt === 'string' ? w.editedAt : null
+      editedAt: typeof w.editedAt === 'string' ? w.editedAt : null,
+      autoAsOf: typeof w.autoAsOf === 'string' ? w.autoAsOf : null
     };
   }
 
@@ -161,6 +195,8 @@
       if (typeof raw.crisis.source === 'string') base.crisis.source = raw.crisis.source;
       base.crisis.customAt = typeof raw.crisis.customAt === 'string' ? raw.crisis.customAt : null;
       base.crisis.krwFetch = (raw.crisis.krwFetch && typeof raw.crisis.krwFetch === 'object') ? raw.crisis.krwFetch : null;
+      base.crisis.lastAutoSnapshot = typeof raw.crisis.lastAutoSnapshot === 'string' ? raw.crisis.lastAutoSnapshot : null;
+      base.crisis.autoStale = Array.isArray(raw.crisis.autoStale) ? raw.crisis.autoStale.filter(function (k) { return typeof k === 'string'; }) : [];
     }
     if (Array.isArray(raw.watchlist)) {
       base.watchlist = raw.watchlist.map(normalizeWatch).filter(Boolean);
@@ -281,7 +317,7 @@
       '<p><b>단계</b> — 0~249 <b>안정</b> · 250~499 <b>주의</b> · 500~749 <b>경고</b> · 750~1000 <b>위기</b></p>' +
       '<p><b>기준 스냅샷 검증</b> — ' + esc(s.label) + ' · ' + esc(s.source) + ': 10년물 ' + s.values.us10y + '%, DXY ' + s.values.dxy + ', 나스닥50일선 ' + s.values.ndx_dev + '%, 원/달러 ' + fmt(s.values.usdkrw, 2) + '원, S&amp;P500 낙폭 ' + s.values.spx_dd + '%, VIX ' + s.values.vix + ' → 금리·달러 130 · 나스닥50일선 117 · 원/달러 54 · S&amp;P500낙폭 53 · VIX 46 = <b>400/1000 (주의)</b>.</p>' +
       '<p><b>표기 규칙</b> — 입력값이 비어 있으면 해당 세부 점수는 ‘—’로 표시하고 합계에서 제외합니다. 반올림 후 합산하므로 세부 점수 합 = 총점입니다.</p>' +
-      '<p><b>출처·갱신</b> — 시세는 자동으로 갱신되지 않습니다. 직접 입력하거나, snapshot.json 형식의 JSON(또는 같은 경로의 <code>./snapshot.json</code>)을 불러오면 값과 기준 시각이 함께 바뀝니다. ‘원/달러 온라인 조회’는 Frankfurter(ECB 일일 기준환율)에서 원/달러 한 지표만 가져옵니다.</p>' +
+      '<p><b>출처·갱신</b> — 페이지를 열면 같은 경로의 <code>./snapshot.json</code>(GitHub Actions가 매일 07:00 KST에 자동 갱신)을 확인해, 이전에 반영한 것보다 새 스냅샷이면 지표 6개를 자동으로 반영합니다(배지 ‘자동 갱신 MM-DD’). 매매 일지·전적·시드·켈리·직접 추가한 종목·3줄 필터·직접 수정한 가격은 건드리지 않습니다. 직접 입력하거나, snapshot.json 형식의 JSON을 불러오면 값과 기준 시각이 함께 바뀝니다. ‘원/달러 온라인 조회’는 Frankfurter(ECB 일일 기준환율)에서 원/달러 한 지표만 가져옵니다.</p>' +
       '<p><b>참고</b> — 이 점수는 규칙 기반 참고 지표이며 투자 조언이 아닙니다. 기존 대시보드의 3개월 추세 가점은 스냅샷에 변화값이 없어 v1에서는 레벨 기준으로 단순화했습니다(스냅샷 400점 재현 확인).</p>';
   }
 
@@ -367,8 +403,23 @@
     // meta
     var meta = $('#crisisMeta');
     if (st.customAt) meta.textContent = '스냅샷 ' + st.asOf + ' 기준 · 마지막 수정 ' + kst(st.customAt);
+    else if (st.lastAutoSnapshot) meta.textContent = '자동 갱신 스냅샷: ' + st.asOf;
     else meta.textContent = '기준 스냅샷: ' + st.asOf + ' (수동 갱신 가능)';
     $('#crisisSourceLine').textContent = '출처: ' + st.source;
+
+    var ab = $('#crisisAutoBadge');
+    if (ab) {
+      if (st.lastAutoSnapshot) {
+        var staleN = (st.autoStale && st.autoStale.length) ? st.autoStale.length : 0;
+        ab.hidden = false;
+        ab.className = 'badge ' + (staleN ? 'badge-warn' : 'badge-auto');
+        ab.textContent = '자동 갱신 ' + (mdOf(st.lastAutoSnapshot) || '—') + (staleN ? ' · 지연 ' + staleN : '');
+        ab.title = 'snapshot.json 자동 갱신 · ' + st.asOf + (staleN ? ' · 이전값 유지: ' + st.autoStale.join(', ') : '');
+      } else {
+        ab.hidden = true;
+        ab.textContent = '';
+      }
+    }
 
     var cl = $('#crisisCustomLine');
     if (st.krwFetch && isFinite(st.krwFetch.rate)) {
@@ -378,6 +429,36 @@
       cl.hidden = true;
       cl.textContent = '';
     }
+  }
+
+  function applyWatchlistSnapshot(json, fallbackMd) {
+    var wl = json && json.watchlist;
+    if (!wl || typeof wl !== 'object') return 0;
+    var asOfMd = mdOf(json && json.as_of) || fallbackMd || null;
+    var n = 0;
+    state.watchlist.forEach(function (item) {
+      var e = wl[item.code];
+      if (!e || typeof e !== 'object') return;
+      if (item.editedAt) return; // keep manually edited price/high as-is
+      var p = parseNum(e.price);
+      var h = parseNum(e.high52 !== undefined ? e.high52 : e.peak);
+      if ((p === null || p <= 0) && (h === null || h <= 0)) return;
+      if (p !== null && p > 0) item.price = p;
+      if (h !== null && h > 0) item.peak = h;
+      var d = (typeof e.date === 'string' && e.date) ? e.date : null;
+      item.priceAsOf = d || (typeof json.as_of === 'string' ? json.as_of : null);
+      item.priceSource = (typeof json.source === 'string' && json.source ? json.source : '자동 스냅샷') + (e.stale ? ' · 이전값 유지' : '');
+      item.autoAsOf = mdOf(d) || asOfMd;
+      n++;
+    });
+    return n;
+  }
+
+  function staleFieldsOf(json) {
+    if (Array.isArray(json.stale_fields)) return json.stale_fields.filter(function (k) { return typeof k === 'string'; });
+    var fs = json.field_status;
+    if (fs && typeof fs === 'object') return Object.keys(fs).filter(function (k) { return fs[k] !== 'live'; });
+    return [];
   }
 
   function applySnapshotJson(json, originLabel) {
@@ -394,13 +475,66 @@
     if (n === 0) throw new Error('불러올 수 있는 지표 값이 없어요');
     var full = DATA.crisis.fields.every(function (f) { return f.key in json.values && parseNum(json.values[f.key]) !== null; });
     if (full) {
-      state.crisis.asOf = typeof json.as_of === 'string' ? json.as_of : (typeof json.label === 'string' ? json.label : '가져온 스냅샷');
+      state.crisis.asOf = asOfLabel(typeof json.as_of === 'string' ? json.as_of : (typeof json.label === 'string' ? json.label : '가져온 스냅샷'));
       state.crisis.source = typeof json.source === 'string' ? json.source : (originLabel + '에서 가져옴');
+      if (typeof json.as_of === 'string' && json.as_of) state.crisis.lastAutoSnapshot = json.as_of;
+      state.crisis.autoStale = staleFieldsOf(json);
     }
+    var wn = applyWatchlistSnapshot(json, null);
     state.crisis.customAt = nowISO();
     state.crisis.krwFetch = null;
-    saveNow(); renderCrisis(true); renderCalc();
-    return { count: n, full: full };
+    saveNow(); renderCrisis(true); renderWatchlist(); syncCalcInputs(); renderCalc();
+    return { count: n, full: full, watch: wn };
+  }
+
+  /* Auto-load ./snapshot.json (cache-busted) on page open.
+   * Only applies when snapshot.as_of is NEWER than the last applied auto snapshot
+   * (or on first load without manual crisis edits). Never touches journal,
+   * trackRecord, seed, kelly, user-added tickers, event types or 3-line filters. */
+  function tryAutoApplySnapshot(json) {
+    if (!json || typeof json !== 'object' || !json.values || typeof json.values !== 'object') return false;
+    var asOf = typeof json.as_of === 'string' ? json.as_of : '';
+    var ts = parseAsOfTs(asOf);
+    if (ts === null) return false;
+    var prevTs = parseAsOfTs(state.crisis.lastAutoSnapshot || '');
+    if (prevTs !== null) {
+      if (!(ts > prevTs)) return false;
+    } else if (state.crisis.customAt) {
+      return false;
+    }
+    var n = 0;
+    DATA.crisis.fields.forEach(function (f) {
+      if (f.key in json.values) {
+        var v = parseNum(json.values[f.key]);
+        if (v !== null) { state.crisis.values[f.key] = v; n++; }
+      }
+    });
+    if (n === 0) return false;
+    state.crisis.asOf = asOfLabel(asOf);
+    state.crisis.source = (typeof json.source === 'string' && json.source) ? json.source : 'snapshot.json 자동 갱신';
+    state.crisis.customAt = null;
+    state.crisis.krwFetch = null;
+    state.crisis.lastAutoSnapshot = asOf;
+    state.crisis.autoStale = staleFieldsOf(json);
+    applyWatchlistSnapshot(json, mdOf(asOf));
+    saveNow();
+    renderCrisis(true);
+    renderWatchlist();
+    syncCalcInputs();
+    renderCalc();
+    return true;
+  }
+
+  function autoLoadSnapshot() {
+    if (typeof fetch !== 'function') return;
+    fetch('./snapshot.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (tryAutoApplySnapshot(j)) showToast('최신 스냅샷 자동 반영 · ' + state.crisis.asOf);
+      })
+      .catch(function (err) {
+        if (window.console && console.warn) console.warn('snapshot.json 자동 확인 실패:', err && err.message ? err.message : err);
+      });
   }
 
   function handleSnapshotFile(file) {
@@ -422,7 +556,7 @@
     state.crisis.values = Object.assign({}, snap.values);
     state.crisis.asOf = snap.as_of;
     state.crisis.source = snap.source;
-    state.crisis.customAt = null;
+    state.crisis.customAt = nowISO();
     state.crisis.krwFetch = null;
     saveNow(); renderCrisis(true); renderCalc();
     showToast('기준 스냅샷(2026-12-04 · 400/1000 주의)으로 되돌렸어요');
@@ -490,7 +624,9 @@
     var dp = depthOf(dd);
     var badge = item.editedAt
       ? '<span class="badge badge-ref edited" data-out="ref">수동 입력</span>'
-      : '<span class="badge badge-ref" data-out="ref" title="' + esc(item.priceSource || '') + '">참고 ' + esc((item.priceAsOf || '').slice(5) || '—') + '</span>';
+      : (item.autoAsOf
+        ? '<span class="badge badge-auto" data-out="ref" title="' + esc(item.priceSource || '') + '">자동 갱신 ' + esc(item.autoAsOf) + '</span>'
+        : '<span class="badge badge-ref" data-out="ref" title="' + esc(item.priceSource || '') + '">참고 ' + esc((item.priceAsOf || '').slice(5) || '—') + '</span>');
     var seg = EVENT_TYPES.map(function (t) {
       return '<button type="button" data-act="type" data-v="' + t.key + '" class="' + (item.eventType === t.key ? 'on' : '') + '">' + t.label + '</button>';
     }).join('');
@@ -548,8 +684,9 @@
     sigEl.className = 'signal ' + sg.cls;
 
     var refEl = $('[data-out="ref"]', cardEl);
-    if (item.editedAt) { refEl.textContent = '수동 입력'; refEl.classList.add('edited'); }
-    else { refEl.textContent = '참고 ' + ((item.priceAsOf || '').slice(5) || '—'); refEl.classList.remove('edited'); }
+    if (item.editedAt) { refEl.textContent = '수동 입력'; refEl.className = 'badge badge-ref edited'; refEl.title = ''; }
+    else if (item.autoAsOf) { refEl.textContent = '자동 갱신 ' + item.autoAsOf; refEl.className = 'badge badge-auto'; refEl.title = item.priceSource || ''; }
+    else { refEl.textContent = '참고 ' + ((item.priceAsOf || '').slice(5) || '—'); refEl.className = 'badge badge-ref'; refEl.title = item.priceSource || ''; }
   }
 
   /* ─────────────────────────── 30/30/40 calculator ─────────────────────────── */
@@ -1541,6 +1678,7 @@
     renderAll(true);
     var h = (location.hash || '').replace('#', '');
     setTab(TABS.indexOf(h) >= 0 ? h : 'dip', { hash: false, noScroll: true });
+    autoLoadSnapshot();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -1559,6 +1697,10 @@
     signalOf: signalOf,
     hydrate: hydrate,
     freshState: freshState,
+    applySnapshotJson: applySnapshotJson,
+    applyWatchlistSnapshot: applyWatchlistSnapshot,
+    tryAutoApplySnapshot: tryAutoApplySnapshot,
+    autoLoadSnapshot: autoLoadSnapshot,
     KEY: KEY
   };
 })();

@@ -15,7 +15,9 @@ projects/han-invest-hub/
 ├── styles.css        # 인스티튜셔널 다크 터미널 · #0B0D10 · 1px border · tabular mono
 ├── app.js            # 상태(localStorage)·렌더·이벤트·계산 로직
 ├── data.js           # 시드 데이터 · 설정 (이름 변경은 여기 config 3줄)
-├── snapshot.json     # ./snapshot.json 불러오기용 예시 스냅샷 (기준 스냅샷과 동일)
+├── snapshot.json     # 자동 생성 스냅샷 (GitHub Actions가 매일 07:00 KST 갱신)
+├── scripts/fetch_snapshot.py        # yfinance(+Frankfurter 폴백) 수집 스크립트
+├── .github/workflows/update-snapshot.yml  # 매일 07:00 KST cron + workflow_dispatch
 ├── assets/fonts/     # Pretendard woff2 (로컬)
 └── README.md
 ```
@@ -29,6 +31,19 @@ python3 -m http.server 8080     # → http://localhost:8080
 ```
 
 검증: Playwright(Chromium)로 데스크톱 1440×900 · 모바일 390×844에서 콘솔·페이지 에러 0, 요청 실패 0, 가로 오버플로 0 확인.
+자동 스냅샷 검증: `python3 tools/verify_auto.py` (로컬) · `python3 tools/verify_auto.py --live` (공개 Pages).
+
+## 자동 갱신 파이프라인 (서버 없음 · GitHub Actions)
+
+1. `.github/workflows/update-snapshot.yml` — 매일 **22:00 UTC = 07:00 KST**(미국 장 마감 후) + 수동 `workflow_dispatch`.
+2. `pip install yfinance` → `python scripts/fetch_snapshot.py` → `snapshot.json`이 바뀐 경우에만 `HAN RESEARCH Bot` 이름으로 commit & push.
+3. `scripts/fetch_snapshot.py` — Python 3.12, Yahoo Finance(yfinance)에서 6개 위기 지표와 와치리스트 7종목 종가·52주 고점을 수집:
+   - `us10y`(^TNX) · `dxy`(DX-Y.NYB) · `usdkrw`(KRW=X, 실패 시 Frankfurter) · `ndx_dev`(^IXIC 50일선 괴리) · `spx_dd`(^GSPC 52주 고점 대비 낙폭) · `vix`(^VIX)
+   - 와치리스트: `AAPL`, `GOOGL`, `QQQ`, `IVV`, `SCHD`, `005380`(005380.KS), `000270`(000270.KS)
+   - **필드별 폴백**: 한 종목이 실패해도 기존 `snapshot.json`의 직전 유효값을 유지하고 `field_status[key] = "stale_kept"`로 표시(전부 실패한 경우에만 exit 1). NaN·비정상 범위 값은 버림.
+4. 페이지를 열면 `app.js`가 `./snapshot.json?t=Date.now()`를 자동 fetch → `as_of`가 `state.crisis.lastAutoSnapshot`보다 **새로울 때만** 지표 6개와 매칭 종목의 가격·52주 고점을 자동 반영(배지 `자동 갱신 MM-DD`).
+   - 절대 건드리지 않음: 매매 일지(`journal`), 실전 전적(`trackRecord`), 시드, 켈리, 직접 추가한 종목, 악재 유형·3줄 필터, 직접 수정(`수동 입력`)한 카드 가격.
+   - 같은 스냅샷으로는 수동 입력값을 덮어쓰지 않음. `기준 스냅샷으로 되돌리기`·`snapshot.json 불러오기` 버튼은 그대로 동작.
 
 ## 허브 이름 바꾸기 (한 줄)
 
@@ -101,9 +116,9 @@ config: {
 
 ## 데이터 규칙
 
-- **가짜 시세 금지.** 모든 시세는 "참고 스냅샷"으로 라벨링되며 자동으로 갱신되지 않습니다.
-  - 위기 레이더: `2026-12-04 14:13:39 KST` 스냅샷(기존 대시보드 기록) — 배지 `기준 스냅샷: 2026-12-04 (수동 갱신 가능)`.
-  - 와치리스트 가격/52주 고점: `2026-12-24 종가` (kerndot.com · KIS 시세 조회값) — 카드 배지 `참고 12-24`, 직접 수정하면 `수동 입력`으로 바뀜.
+- **가짜 시세 금지.** 모든 시세는 출처·기준 시각과 함께 라벨링됩니다.
+  - 위기 레이더: `snapshot.json` 자동 갱신값(배지 `자동 갱신 MM-DD`, 출처 `Yahoo Finance (yfinance) · Frankfurter fallback`). 자동 갱신 전·되돌리기 상태의 기준 스냅샷은 `2026-12-04 14:13:39 KST` · 400/1000(주의).
+  - 와치리스트 가격/52주 고점: `snapshot.json`의 종가·52주 고점(장중 High 기준 최근 252거래일 최대) — 카드 배지 `자동 갱신 MM-DD`, 직접 수정하면 `수동 입력`으로 바뀌고 자동 갱신에서 제외.
   - 기존 대시보드의 3개월 추세 가점은 스냅샷에 변화값이 없어 **레벨 기준으로 단순화**했고, 2026-12-04 값에서 400/1000이 그대로 재현됩니다(130.13 → 130).
 - **매매 일지는 시드를 넣지 않았습니다** — 직접 기록만 저장됩니다.
 - 저장: `localStorage` 키 `han_invest_hub_v1`. **JSON 내보내기/가져오기**(`han-invest-hub-backup-YYYYMMDD-HHmm.json`) + 확인 모달이 있는 초기화.
@@ -112,9 +127,10 @@ config: {
 
 1440×900 데스크톱 + 390×844 모바일에서 확인한 항목:
 콘솔·페이지 에러 0, 요청 실패 0, 가로 오버플로 0, 위기 점수 시드 재현(400·[130,117,54,53,46]) 및 단계 전이(0·249·250·499·500·749·750·1000), 스냅샷 JSON 가져오기, 급락 레이더 신호·추가/삭제, 30/30/40 계산기, 켈리(하프/쿼터/풀/기댓값 마이너스), 일지 생성·수정·청산·삭제·새로고침 유지, JSON 내보내기/가져오기·초기화, 복리 트랙, 전적 추가·편집·삭제.
+자동 스냅샷(`tools/verify_auto.py`): 페이지 열기 시 `snapshot.json` 자동 반영(값·점수·배지), 일지·전적·시드·켈리·추가 종목·필터·수동 수정 카드 보존, 같은 `as_of`에서 수동값 유지, 더 새로운 `as_of`에서만 재반영, 두 수동 버튼 동작, 모바일 배지·오버플로.
 
 ## 배포 정보
 
 - GitHub Pages: `main` 브랜치 루트(`/`) · 공개 저장소
 - 커밋 작성자: `HAN RESEARCH <noreply@users.noreply.github.com>`
-- `snapshot.json` 자동 갱신은 선택 사항 (별도 작업으로 파일 교체)
+- `snapshot.json`은 GitHub Actions(`update-snapshot.yml`)가 매일 07:00 KST에 자동 커밋·푸시 (커밋 작성자 `HAN RESEARCH Bot <noreply@users.noreply.github.com>`)
