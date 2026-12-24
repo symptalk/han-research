@@ -1,0 +1,44 @@
+name: Update market snapshot
+
+on:
+  schedule:
+    # 22:00 UTC daily = 07:00 KST — after the US market close
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-snapshot
+  cancel-in-progress: false
+
+jobs:
+  update-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install yfinance
+        run: pip install --upgrade pip yfinance
+
+      - name: Fetch market snapshot
+        run: python scripts/fetch_snapshot.py
+
+      - name: Commit & push snapshot.json if changed
+        run: |
+          git config user.name "HAN RESEARCH Bot"
+          git config user.email "noreply@users.noreply.github.com"
+          if git diff --quiet -- snapshot.json; then
+            echo "snapshot.json unchanged — nothing to commit"
+            exit 0
+          fi
+          git add snapshot.json
+          git commit -m "chore(snapshot): daily market data auto-update ($(date -u +%Y-%m-%d))"
+          git push
