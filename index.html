@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0D10">
+  <meta name="robots" content="noindex, nofollow">
+  <title>HAN RESEARCH · 이벤트 드리븐 실험실</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0D10'/%3E%3Crect x='1' y='1' width='30' height='30' rx='6.5' fill='none' stroke='%232A3340'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%233DDC97' text-anchor='middle'%3EHR%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/pretendard-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ───────────────────────────── TOP BAR ───────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark num" id="brandMark">HR</span>
+      <span class="brand-text">
+        <span class="brand-name" id="brandName">HAN RESEARCH</span>
+        <span class="brand-sub" id="brandSub">이벤트 드리븐 실험실 · 브라우저 로컬 저장</span>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <button class="crisis-chip" id="topCrisisChip" type="button" data-go="crisis" title="위기 레이더 열기">
+        <span class="cc-label">출격 타이밍</span>
+        <span class="cc-score num" id="topCrisisScore">400</span><span class="cc-max num">/1000</span>
+        <span class="cc-stage" id="topCrisisStage">주의</span>
+      </button>
+      <button class="btn btn-ghost top-desktop" type="button" data-action="export">내보내기</button>
+      <button class="btn btn-ghost top-desktop" type="button" data-action="import">가져오기</button>
+      <button class="btn btn-ghost top-desktop" type="button" data-action="reset">초기화</button>
+    </div>
+  </div>
+</header>
+
+<!-- 데스크톱 탭 -->
+<nav class="tabs" id="tabs" aria-label="모듈 전환">
+  <div class="tabs-in">
+    <button class="tab" type="button" data-tab="dip">급락 레이더 &amp; 계산기</button>
+    <button class="tab" type="button" data-tab="journal">실험 매매 일지</button>
+    <button class="tab" type="button" data-tab="crisis">위기 레이더</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ───────────────────────── HERO · 40만 원 실험 계좌 ───────────────────────── -->
+  <section class="hero" id="hero" aria-label="40만 원 실험 계좌 현황">
+    <div class="hero-cell hero-seed">
+      <div class="eyebrow">현재 실험 시드 <span class="eyebrow-tag">잃어도 되는 돈</span></div>
+      <div class="seed-line">
+        <input id="heroSeed" class="seed-input num" type="text" inputmode="numeric" autocomplete="off" aria-label="현재 실험 시드 (원)">
+        <span class="seed-unit">원</span>
+      </div>
+      <div class="hero-sub" id="heroSeedSub">실험 전용 · 생활비와 분리</div>
+    </div>
+
+    <div class="hero-cell hero-goal">
+      <div class="eyebrow">다음 목표 <span class="eyebrow-tag">+100%</span></div>
+      <div class="hero-num num" id="heroNextGoal">800,000원</div>
+      <div class="hero-sub" id="heroNextSub">한 라운드 +100% · 남은 금액 +400,000원</div>
+      <div class="hero-bar" aria-hidden="true"><i id="heroGoalBar"></i></div>
+    </div>
+
+    <div class="hero-cell hero-record">
+      <div class="eyebrow">실전 전적 <span class="eyebrow-tag">실현 기록</span></div>
+      <div class="rec-rows" id="heroRecord"></div>
+    </div>
+
+    <div class="hero-cell hero-track">
+      <div class="eyebrow">복리 트랙 <span class="eyebrow-tag">단순 복리</span></div>
+      <div class="track-now" id="heroTrackNow">다음 목표까지</div>
+      <div class="track-chips" id="heroTrackChips"></div>
+      <div class="hero-sub" id="heroTrackFar"></div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── MODULE 1 · 급락 레이더 & 계산기 ───────────────────────── -->
+  <section class="tab-panel" id="panel-dip" aria-label="우량주 급락 레이더와 30/30/40 분할 계산기">
+    <div class="dip-layout">
+
+      <div class="dip-main">
+        <div class="sec-head">
+          <div class="sec-title">
+            <div class="eyebrow">Module 1</div>
+            <h2>우량주 급락 레이더 <span class="h2-sub">3줄 필터 · 30/30/40 분할</span></h2>
+          </div>
+          <div class="sec-note" id="dipNote">참고 스냅샷: 2026-12-24 종가 (kerndot·KIS) — 직접 수정하세요</div>
+        </div>
+
+        <div class="card addbar">
+          <form id="addForm" class="add-form" autocomplete="off">
+            <label class="field inline"><span>종목 추가</span>
+              <input id="addCode" type="text" placeholder="코드 (예: MSFT / 035420)" maxlength="12" aria-label="종목 코드">
+            </label>
+            <label class="field inline grow"><span>이름 (선택)</span>
+              <input id="addName" type="text" placeholder="예: 마이크로소프트" maxlength="24" aria-label="종목 이름">
+            </label>
+            <button class="btn btn-primary" type="submit" id="btnAdd">+ 추가</button>
+          </form>
+          <p class="hint">가격은 자동으로 받아오지 않습니다. 각 카드에 현재가·고점가를 직접 입력하면 낙폭·구간·신호가 즉시 계산됩니다.</p>
+        </div>
+
+        <!-- 켈리 포지션 사이징 -->
+        <div class="card kelly" id="kellyCard" aria-label="켈리 포지션 사이징 계산기">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Kelly Position Sizing</div>
+              <h3>켈리 기준 베팅 비중 <span class="h2-sub">현재 모드: <b id="kellyModeLabel">하프 켈리 0.5×</b></span></h3>
+            </div>
+            <div class="seg seg-3" id="kellyMode" role="group" aria-label="켈리 배수 모드">
+              <button type="button" data-km="quarter">쿼터 0.25×</button>
+              <button type="button" data-km="half" class="on">하프 0.5×</button>
+              <button type="button" data-km="full">풀 1.0×</button>
+            </div>
+          </div>
+          <div class="kelly-grid">
+            <label class="field"><span>예상 승률 p (%)</span><input id="kellyP" class="num" type="number" min="1" max="99" step="0.5" inputmode="decimal"></label>
+            <label class="field"><span>목표 평균 이익 (%)</span><input id="kellyWin" class="num" type="number" min="0.1" step="0.5" inputmode="decimal"></label>
+            <label class="field"><span>손절 / 평균 손실 (%)</span><input id="kellyLoss" class="num" type="number" min="0.1" step="0.5" inputmode="decimal"></label>
+            <div class="kelly-out">
+              <span class="k">추천 베팅 비중 <em id="kellyBaseNote">시드 400,000원 기준</em></span>
+              <span class="v num" id="kellyApplied">16.25%</span>
+              <span class="s">Full Kelly <b class="num" id="kellyFull">32.50%</b> × <b class="num" id="kellyMult">0.5</b></span>
+            </div>
+          </div>
+          <div class="kelly-split" id="kellySplit"></div>
+          <div class="kelly-warn" id="kellyWarn" hidden></div>
+          <p class="hint">b = 이익% ÷ 손실% · Full Kelly f = p − (1−p) ÷ b · 적용 비중 = max(0, f) × 배수. <b>하프 켈리(0.5×)</b>가 기본이고, 자본이 커지면 <b>쿼터 켈리(0.25×)</b>로 전환합니다. 풀 켈리는 참고용입니다.</p>
+        </div>
+
+        <div class="watch-grid" id="watchGrid"></div>
+        <div class="empty" id="watchEmpty" hidden>
+          <p>와치리스트가 비어 있습니다. 위에서 종목을 추가하세요.</p>
+        </div>
+      </div>
+
+      <!-- 30/30/40 분할 진입 계산기 -->
+      <aside class="card calc" id="calcCard" aria-label="30/30/40 분할 진입 계산기">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Split Entry Calculator</div>
+            <h3>30 / 30 / 40 분할 계산기</h3>
+          </div>
+          <span class="badge badge-line" id="calcCurBadge">USD</span>
+        </div>
+
+        <div class="calc-form">
+          <label class="field"><span>대상 종목</span>
+            <select id="calcTicker"></select>
+          </label>
+          <div class="calc-two">
+            <label class="field"><span>고점가 <em id="calcPeakUnit">(USD)</em></span>
+              <input id="calcPeak" class="num" type="number" step="any" inputmode="decimal" aria-label="고점가">
+            </label>
+            <label class="field"><span>최대 허용 손실</span>
+              <span class="in-unit"><input id="calcCap" class="num" type="number" step="1" min="1" max="80" inputmode="numeric" aria-label="최대 허용 손실 %"><i>%</i></span>
+            </label>
+          </div>
+          <label class="field"><span>총 위성 시드 (이번 라운드 투입 한도)</span>
+            <span class="in-unit"><input id="calcBudget" class="num" type="text" inputmode="numeric" autocomplete="off" aria-label="총 위성 시드 (원)"><i>원</i></span>
+          </label>
+        </div>
+
+        <div class="calc-fx" id="calcFx">적용 환율 —</div>
+
+        <div class="calc-rows" id="calcRows" aria-live="polite"></div>
+        <div class="calc-summary" id="calcSummary"></div>
+        <div class="calc-warn" id="calcWarn" hidden></div>
+        <div class="calc-rule" id="calcRule">손절 2중 잠금 — ① <b>−15% 기본 가격 손절선</b>(평단 기준) ② <b>가설 손절</b>(악재 가설이 깨지는 공시·뉴스 → 가격과 무관하게 즉시 정리)</div>
+
+        <details class="details slim">
+          <summary>계산 규칙 보기</summary>
+          <div class="details-body">
+            <p>· 회차: 1차 <b>고점 −15%</b>에 예산의 <b>30%</b>, 2차 <b>−25%</b>에 <b>30%</b>, 3차 <b>−35%</b>에 <b>40%</b>.</p>
+            <p>· 평균 단가 = 총 투입(원) ÷ 환율 ÷ 총 수량.</p>
+            <p>· 손절 기준가 = 평균 단가 × (1 − 최대 허용 손실%). 3회 모두 체결된 뒤 이 가격에서 전량 정리하면 손실 = 예산 × 최대 허용 손실%.</p>
+            <p>· <b>기본값 −15% = 가격 손절선 + 가설 손절(2중 잠금)</b>. 악재 가설이 깨지는 공시·뉴스가 나오면 가격과 무관하게 즉시 정리. 기본 목표 이익 +30% 기준 2:1 R/R · 하프 켈리 0.5×.</p>
+            <p>· 반익절 목표가 = 고점 × 85% (악재 해소·고점 회복 구간). 보유의 절반을 여기서 매도했을 때의 차익을 표시합니다.</p>
+            <p>· USD 종목은 위기 레이더의 <b>원/달러</b> 값으로 원화 환산. 국내 종목은 1주 단위 매수만 가능하므로 소수 수량은 계획값(실제는 정수 주 내림, 잔여금 이월).</p>
+            <p>· 이 도구는 투자 조언이 아닌 규칙 기반 분할 계획 계산기입니다.</p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── MODULE 2 · 실험 매매 일지 ───────────────────────── -->
+  <section class="tab-panel" id="panel-journal" aria-label="실험 매매 일지와 복리 시뮬레이션">
+    <div class="card journal-head">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Module 2</div>
+          <h2>실험 매매 일지</h2>
+        </div>
+        <button class="btn btn-primary" type="button" id="btnNewTrade">+ 새 매매 기록</button>
+      </div>
+      <div class="jstats" id="jStats"></div>
+    </div>
+
+    <div class="jlist" id="journalList"></div>
+    <div class="empty" id="journalEmpty" hidden>
+      <p><b>아직 기록한 라운드가 없습니다.</b></p>
+      <p>진입할 때마다 Round #, 악재 가설, 손절·무효화 조건, 익절 목표를 먼저 적어 두세요. 청산 후 결과 수익률을 남기면 승률과 평균 수익률이 자동 집계됩니다.</p>
+      <button class="btn btn-ghost" type="button" data-action="new-trade">첫 매매 기록 남기기</button>
+    </div>
+
+    <!-- 실험실 룰북 (치트시트) -->
+    <div class="card rulebook" id="rulebookCard" aria-label="실험실 룰북">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Rulebook · Cheat Sheet</div>
+          <h3>실험실 룰북 <span class="h2-sub">40만 원 · 이벤트 드리븐 평균회귀</span></h3>
+        </div>
+        <span class="badge badge-line">기본값 고정</span>
+      </div>
+      <div class="rule-grid">
+        <div class="rule"><span class="rn">01</span><b>진입 필터</b><p>3줄 필터 <b>3/3</b> + 악재 유형 <b>일시적</b>만 진입. 구조적 훼손은 PASS.</p></div>
+        <div class="rule"><span class="rn">02</span><b>포지션 사이징</b><p><b>하프 켈리 0.5×</b> 기본 (자본이 커지면 쿼터 0.25×). 승률 55% · 목표 이익 <b>+30%</b> · 손실 <b>−15%</b> → 2:1 R/R.</p></div>
+        <div class="rule"><span class="rn">03</span><b>30/30/40 분할</b><p>1차 <b>고점 −15%</b> · 2차 <b>−25%</b> · 3차 <b>−35%</b>. 한 번에 올인하지 않기. 예산 기본 <b>400,000원</b>.</p></div>
+        <div class="rule"><span class="rn">04</span><b>청산 · 손절 2중 잠금</b><p><b>−15% 기본 가격 손절선</b> + <b>가설 손절</b>(악재 가설이 깨지면 가격과 무관하게 즉시 정리). 익절: 고점 85% 회복 시 절반.</p></div>
+      </div>
+    </div>
+
+    <div class="jgrid">
+      <!-- 복리 시뮬레이션 트랙 -->
+      <div class="card" id="ladderCard">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Compounding Track</div>
+            <h3>복리 시뮬레이션 트랙</h3>
+          </div>
+          <span class="badge badge-line">+100% × N</span>
+        </div>
+        <div class="ladder" id="ladderTrack" aria-label="복리 단계"></div>
+        <div class="sim-row">
+          <label class="field inline"><span>목표 금액</span>
+            <span class="in-unit"><input id="simTarget" class="num" type="text" inputmode="numeric" autocomplete="off" aria-label="복리 시뮬레이션 목표 금액"><i>원</i></span>
+          </label>
+          <div class="sim-need" id="simNeed">필요 배수 ×2.00</div>
+        </div>
+        <div class="sim-table" id="simTable"></div>
+        <p class="hint">표의 횟수 = ⌈log(목표 ÷ 시드) ÷ log(1 + 스윙 수익률)⌉ 올림. 수수료·세금 제외 단순 복리 참고값.</p>
+      </div>
+
+      <!-- 실전 전적 -->
+      <div class="card" id="trackCard">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Track Record</div>
+            <h3>실전 전적 <span class="h2-sub">연도별 실적 기록</span></h3>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="btnAddYear">+ 연도</button>
+        </div>
+        <div class="trows" id="trackRows"></div>
+        <div class="track-summary" id="trackSummary"></div>
+        <p class="hint">연도별 실적을 직접 기록해 보세요. 금액을 바꾸면 수익률·누적이 자동으로 다시 계산됩니다.</p>
+      </div>
+    </div>
+
+    <!-- 데이터 백업 -->
+    <div class="card backup-card" id="backupCard">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Data</div>
+          <h3>데이터 저장 · 백업</h3>
+        </div>
+        <div class="backup-actions">
+          <button class="btn btn-ghost" type="button" data-action="export">JSON 내보내기</button>
+          <button class="btn btn-ghost" type="button" data-action="import">JSON 가져오기</button>
+          <button class="btn btn-ghost btn-danger" type="button" data-action="reset">초기화</button>
+        </div>
+      </div>
+      <p class="hint" id="backupMeta">이 브라우저의 localStorage에 자동 저장됩니다. 폰·PC를 옮기거나 백업하려면 JSON 내보내기로 파일을 받아 두세요.</p>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── MODULE 3 · 위기 레이더 ───────────────────────── -->
+  <section class="tab-panel" id="panel-crisis" aria-label="경제위기 1000점 레이더">
+    <div class="crisis-grid">
+
+      <div class="card crisis-hero">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Module 3 · 출격 타이밍 계기판</div>
+            <h2>경제위기 1000점 레이더</h2>
+          </div>
+          <span class="meta-chip" id="crisisMeta">기준 스냅샷: 2026-12-04 (수동 갱신 가능)</span>
+        </div>
+
+        <div class="score-row">
+          <div class="score-num"><span class="num" id="crisisScore">400</span><span class="score-max num">/1000</span></div>
+          <div class="score-side">
+            <span class="stage-badge" id="crisisStage">주의</span>
+            <p class="score-guide" id="crisisGuide"></p>
+          </div>
+        </div>
+
+        <div class="meter" id="crisisMeter" role="img" aria-label="1000점 위험도 게이지">
+          <div class="meter-zones" aria-hidden="true"><i class="z-calm"></i><i class="z-caution"></i><i class="z-warning"></i><i class="z-crisis"></i></div>
+          <div class="meter-marker" id="crisisMeterMarker" aria-hidden="true"></div>
+        </div>
+        <div class="meter-scale num" aria-hidden="true">
+          <span>0 안정</span><span>250 주의</span><span>500 경고</span><span>750 위기</span><span>1000</span>
+        </div>
+
+        <div class="crisis-warn" id="crisisWarn" hidden></div>
+
+        <div class="crisis-meta">
+          <div id="crisisSourceLine">출처 —</div>
+          <div id="crisisCustomLine" hidden></div>
+        </div>
+
+        <div class="crisis-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="btnRestoreSnapshot">기준 스냅샷으로 되돌리기</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btnFetchKrw">원/달러 온라인 조회 (Frankfurter)</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btnLoadSnapshotJson">snapshot.json 불러오기</button>
+          <label class="btn btn-ghost btn-sm file-btn">스냅샷 JSON 파일 선택<input type="file" id="fileSnapshot" accept="application/json,.json" hidden></label>
+        </div>
+        <div class="stage-legend" id="stageLegend" aria-label="단계 구간"></div>
+      </div>
+
+      <div class="card crisis-inputs">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Live Inputs</div>
+            <h3>지표 직접 입력 <span class="h2-sub">값을 바꾸면 즉시 재계산</span></h3>
+          </div>
+          <span class="badge badge-line">6개 값</span>
+        </div>
+        <div id="crisisInputs"></div>
+      </div>
+    </div>
+
+    <div class="card crisis-breakdown">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Breakdown</div>
+          <h3>5개 세부 점수 <span class="h2-sub">각 200점 · 합계 1000점</span></h3>
+        </div>
+        <span class="badge badge-line num" id="crisisTotalChip">400 / 1000</span>
+      </div>
+      <div id="crisisBreakdown"></div>
+
+      <details class="details" id="formulaDetails">
+        <summary>계산 근거 보기</summary>
+        <div class="details-body" id="formulaBody"></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- 모바일 하단 탭 -->
+<nav class="bottom-nav" id="bottomNav" aria-label="모듈 전환 (모바일)">
+  <button class="bn" type="button" data-tab="dip">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 17v-5h-5"/></svg>
+    <span>급락 레이더</span>
+  </button>
+  <button class="bn" type="button" data-tab="journal">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3z"/><path d="M5 4v16"/><path d="M9 9h6M9 13h6"/></svg>
+    <span>매매 일지</span>
+  </button>
+  <button class="bn" type="button" data-tab="crisis">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+    <span>위기 레이더</span>
+  </button>
+</nav>
+
+<!-- 공용 파일 입력 / 모달 / 토스트 -->
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+<div id="modalRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
