@@ -1,4 +1,4 @@
-# HAN RESEARCH · 이벤트 드리븐 실험실 (v1)
+# HAN RESEARCH · 이벤트 드리븐 실험실 (v2 — AI 2종 + 터미널 UI 업그레이드)
 
 **40만 원 실험 계좌** 템플릿 웹앱 — 이벤트 드리븐 평균회귀(Event-Driven Mean Reversion) 실험실.
 PC·모바일 반응형, **순수 정적 프론트엔드**(index.html + styles.css + app.js + data.js). 외부 백엔드 없음 → GitHub Pages 배포.
@@ -16,7 +16,7 @@ projects/han-invest-hub/
 ├── app.js            # 상태(localStorage)·렌더·이벤트·계산 로직
 ├── data.js           # 시드 데이터 · 설정 (이름 변경은 여기 config 3줄)
 ├── snapshot.json     # 자동 생성 스냅샷 (GitHub Actions가 매일 07:00 KST 갱신)
-├── scripts/fetch_snapshot.py        # yfinance(+Frankfurter 폴백) 수집 스크립트
+├── scripts/fetch_snapshot.py        # yfinance 수집 + 5Y 백테스트 + 뉴스 필터 초안(규칙 기반/Gemini 선택)
 ├── .github/workflows/update-snapshot.yml  # 매일 07:00 KST cron + workflow_dispatch
 ├── assets/fonts/     # Pretendard woff2 (로컬)
 └── README.md
@@ -114,6 +114,32 @@ config: {
 - `원/달러 온라인 조회 (Frankfurter)`: ECB 일일 기준환율로 **원/달러 한 지표만** 가져옴(출처·날짜 표시). 실패 시 값 유지 + 에러 토스트.
 - `기준 스냅샷으로 되돌리기` 버튼.
 
+## AI 2종 (snapshot.json에 매일 자동 생성)
+
+### ① 5년 실측 백테스트 · 승률 엔진 (`ai_backtest`)
+- 와치리스트 7종목의 **5년 일봉 OHLC**(yfinance `period="5y"`)를 실제로 받아 계산합니다. 추정·가짜 수치 없음.
+- **진입**: 종가가 직전 252거래일(52주) 고점 대비 **−15% / −20% / −25%** 를 *처음* 통과한 날의 종가. 한 포지션이 끝나고 낙폭이 기준선 위로 회복해야 다음 진입(비중첩).
+- **청산**: 익절 **+30%**(장중 High) vs 손절 **−15%**(장중 Low). 같은 날 둘 다 닿으면 **손절로 계산**(보수적). 둘 다 아니면 **180거래일 타임스탑**(종가 청산).
+- 표시 버킷은 현재 낙폭이 지나온 가장 깊은 기준선(−15/20/25%), 기본값 −15%.
+- **보정 승률** `win_rate_shrunk = (wins + 1) / (n + 2)` (Laplace, 사전 50% 가중치 2) → 표본이 적을 때 100%/0%가 켈리로 과대 반영되지 않도록. `n < 3`이면 `low_sample: true`(UI `표본 적음` 배지).
+- 버킷별 필드: `win_rate`·`win_rate_shrunk`·`n_events`·`wins`·`losses`·`timeouts`·`tp_hits`·`sl_hits`·`avg_return_pct`·`median_hold_days`·`ev_pct`·`low_sample`·`rule`·`window: "5y"`·`sample_note`·`trades`(체결 로그).
+- `ev_pct` = 보정 승률 기준 `p×+30% + (1−p)×−15%`.
+- `ai_backtest_model`: 모든 종목·버킷 체결을 풀링해 진입 낙폭·20일 변동성으로 적합한 **순수 Python L2 로지스틱**(참고용). 종목별 `prob_est`는 카드 상세 안에만 “보조 확률 모델 · 참고용”으로 표시.
+- 한 종목 수집 실패 시 이전 `snapshot.json`의 해당 백테스트를 그대로 유지.
+
+### ② 뉴스 수집 · 3줄 필터 초안 (`ai_news`)
+- 종목별 최근 헤드라인 최대 5건: `yfinance .news`(제목·언론사·날짜·URL), 3건 미만이면 **Google News RSS**(표준 라이브러리만, 타임아웃 12초) 보충.
+- **기본 모드 `ai_mode: "rule-based"` — API 키 0개**: 헤드라인 제목 키워드로 `temporary`(소송·벌금·리콜·가이던스 하향·관세·파업·환율·실적 쇼크 등) / `structural`(파산·분식회계·상장폐지·구조적 수요 붕괴·배당 중단·경쟁력 상실 등) / `neutral` 분류.
+- 3줄 필터 초안: `label`(`temporary`/`review`/`structural`) · `confidence`(`low`/`medium`) · `summary`(실제 헤드라인 근거 한 줄) · `lines{business_intact, cause_temporary, balance_sheet_ok}` · `headlines[{title, publisher, date, url, tag, matched}]`.
+- UI에서는 항상 **“기사 기반 예비 추정 · 사람의 판정이 아닙니다”** 로 표시하고, 재무제표는 수집하지 않으므로 `balance_sheet_ok`에 “직접 확인” 문구를 고정합니다. 사람의 수동 판정(악재 유형·3줄 체크박스)을 자동으로 덮어쓰지 않습니다.
+- **선택 Gemini 정제**: 저장소 시크릿에 `GEMINI_API_KEY`가 있으면 `gemini-2.5-flash` REST로 초안을 다듬고 `ai_mode: "gemini"`로 기록. 키가 없거나 호출·파싱 오류면 조용히 규칙 기반 유지(워크플로에는 `env: GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}`만 추가, 키는 저장소에 없음).
+
+### UI (v2)
+- **오늘의 AI 신호 스트립**(히어로 바로 아래): 최대 낙폭 주목 종목 · 실측/보정 승률 · 뉴스 예비 판독 배지 · `바로 분석 ↓` · 엔진 상태(`백테스트 5Y` · `뉴스 판독: 규칙 기반|Gemini LLM` · `매일 07:00 KST`).
+- **켈리 위젯**: 실시간 기댓값 EV pill(`기댓값 +9.75% · 유리` / `음수 · 진입 금지`), 30/30/40 세그먼트 배분 막대 + 금액, 승률 출처 표시(`수동 입력` / `GOOGL 5Y 보정 승률 적용됨`).
+- **와치리스트 카드**: ① 종목·배지·낙폭·구간·낙폭 게이지 → ② AI 백테스트 스트립(`5Y 실측`·`보정 승률 XX% (n=X)`·`평균`·`표본 적음`·`이 승률로 켈리 적용`) → ③ `<details>` “AI 뉴스 · 3줄 필터 초안”(기본 접힘, 최대 낙폭 카드만 열림, 링크 새 창) → ④ 현재가/고점가·악재 유형·3줄 필터(수동 선택 유지).
+- 모바일 390×844: 주요 신규 버튼 40~44px 탭 타깃, 가로 오버플로 0.
+
 ## 데이터 규칙
 
 - **가짜 시세 금지.** 모든 시세는 출처·기준 시각과 함께 라벨링됩니다.
@@ -128,6 +154,7 @@ config: {
 1440×900 데스크톱 + 390×844 모바일에서 확인한 항목:
 콘솔·페이지 에러 0, 요청 실패 0, 가로 오버플로 0, 위기 점수 시드 재현(400·[130,117,54,53,46]) 및 단계 전이(0·249·250·499·500·749·750·1000), 스냅샷 JSON 가져오기, 급락 레이더 신호·추가/삭제, 30/30/40 계산기, 켈리(하프/쿼터/풀/기댓값 마이너스), 일지 생성·수정·청산·삭제·새로고침 유지, JSON 내보내기/가져오기·초기화, 복리 트랙, 전적 추가·편집·삭제.
 자동 스냅샷(`tools/verify_auto.py`): 페이지 열기 시 `snapshot.json` 자동 반영(값·점수·배지), 일지·전적·시드·켈리·추가 종목·필터·수동 수정 카드 보존, 같은 `as_of`에서 수동값 유지, 더 새로운 `as_of`에서만 재반영, 두 수동 버튼 동작, 모바일 배지·오버플로.
+AI v2(`tools/verify_ai.py`): 라이브에서 `ai_backtest`·`ai_news` 자동 로드, `이 승률로 켈리 적용` → p·EV·추천 금액 갱신, `<details>` 펼침 시 실제 뉴스 링크·`기사 기반 예비 추정`, 새로고침 후 일지·전적·시드·켈리·수동 가격·체크박스 보존, 데스크톱·모바일 콘솔 에러 0·가로 오버플로 0·스크린샷 2장.
 
 ## 배포 정보
 

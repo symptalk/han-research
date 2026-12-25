@@ -120,7 +120,8 @@
         return Object.assign({}, w, { eventType: 'review', filters: [false, false, false], editedAt: null, autoAsOf: null });
       }),
       calc: { ticker: DATA.calc.ticker, peak: null, budget: DATA.calc.budget, capPct: DATA.calc.capPct },
-      kelly: { winRatePct: DATA.kelly.winRatePct, avgWinPct: DATA.kelly.avgWinPct, avgLossPct: DATA.kelly.avgLossPct, mode: DATA.kelly.mode },
+      kelly: { winRatePct: DATA.kelly.winRatePct, avgWinPct: DATA.kelly.avgWinPct, avgLossPct: DATA.kelly.avgLossPct, mode: DATA.kelly.mode, source: null },
+      ai: { asOf: null, meta: null, model: null, backtest: {}, news: {} },
       journal: [],
       journalSeq: 0,
       trackRecord: DATA.trackRecord.map(function (t) { return Object.assign({}, t); })
@@ -212,6 +213,25 @@
       base.kelly.avgWinPct = Math.max(0, numOr(raw.kelly.avgWinPct, base.kelly.avgWinPct));
       base.kelly.avgLossPct = Math.max(0, numOr(raw.kelly.avgLossPct, base.kelly.avgLossPct));
       base.kelly.mode = ['quarter', 'half', 'full'].indexOf(raw.kelly.mode) >= 0 ? raw.kelly.mode : base.kelly.mode;
+      var ks = raw.kelly.source;
+      if (ks && typeof ks === 'object' && ks.code) {
+        base.kelly.source = {
+          code: String(ks.code).slice(0, 20),
+          label: String(ks.label || (ks.code + ' 5Y 보정 승률')).slice(0, 60),
+          winRate: parseNum(ks.winRate),
+          n: parseNum(ks.n),
+          at: typeof ks.at === 'string' ? ks.at : null
+        };
+      }
+    }
+    if (raw.ai && typeof raw.ai === 'object') {
+      base.ai = {
+        asOf: typeof raw.ai.asOf === 'string' ? raw.ai.asOf : null,
+        meta: (raw.ai.meta && typeof raw.ai.meta === 'object') ? raw.ai.meta : null,
+        model: (raw.ai.model && typeof raw.ai.model === 'object') ? raw.ai.model : null,
+        backtest: (raw.ai.backtest && typeof raw.ai.backtest === 'object') ? raw.ai.backtest : {},
+        news: (raw.ai.news && typeof raw.ai.news === 'object') ? raw.ai.news : {}
+      };
     }
     if (Array.isArray(raw.journal)) base.journal = raw.journal.map(normalizeEntry).filter(Boolean);
     base.journalSeq = Math.max(numOr(raw.journalSeq, 0), base.journal.reduce(function (m, e) { return Math.max(m, e.round || 0); }, 0));
@@ -461,6 +481,25 @@
     return [];
   }
 
+  /* ─────────────────────────── AI data from snapshot.json ─────────────────────────── */
+  function applyAiFromSnapshot(json) {
+    if (!json || typeof json !== 'object') return false;
+    var bt = json.ai_backtest, nw = json.ai_news;
+    var hasBt = bt && typeof bt === 'object' && Object.keys(bt).length > 0;
+    var hasNw = nw && typeof nw === 'object' && Object.keys(nw).length > 0;
+    if (!hasBt && !hasNw) return false;
+    state.ai = {
+      asOf: typeof json.as_of === 'string' ? json.as_of : null,
+      meta: (json.ai_meta && typeof json.ai_meta === 'object') ? json.ai_meta : null,
+      model: (json.ai_backtest_model && typeof json.ai_backtest_model === 'object') ? json.ai_backtest_model : null,
+      backtest: hasBt ? bt : {},
+      news: hasNw ? nw : {}
+    };
+    return true;
+  }
+  function aiBtOf(code) { return (state.ai && state.ai.backtest && state.ai.backtest[code]) || null; }
+  function aiNewsOf(code) { return (state.ai && state.ai.news && state.ai.news[code]) || null; }
+
   function applySnapshotJson(json, originLabel) {
     if (!json || typeof json !== 'object' || !json.values || typeof json.values !== 'object') {
       throw new Error('values 객체가 없어요');
@@ -481,6 +520,7 @@
       state.crisis.autoStale = staleFieldsOf(json);
     }
     var wn = applyWatchlistSnapshot(json, null);
+    applyAiFromSnapshot(json);
     state.crisis.customAt = nowISO();
     state.crisis.krwFetch = null;
     saveNow(); renderCrisis(true); renderWatchlist(); syncCalcInputs(); renderCalc();
@@ -517,6 +557,7 @@
     state.crisis.lastAutoSnapshot = asOf;
     state.crisis.autoStale = staleFieldsOf(json);
     applyWatchlistSnapshot(json, mdOf(asOf));
+    applyAiFromSnapshot(json);
     saveNow();
     renderCrisis(true);
     renderWatchlist();
@@ -531,6 +572,9 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         if (tryAutoApplySnapshot(j)) showToast('최신 스냅샷 자동 반영 · ' + state.crisis.asOf);
+        else if ((!state.ai || !state.ai.asOf) && applyAiFromSnapshot(j)) {
+          saveNow(); renderWatchlist();
+        }
       })
       .catch(function (err) {
         if (window.console && console.warn) console.warn('snapshot.json 자동 확인 실패:', err && err.message ? err.message : err);
@@ -617,11 +661,102 @@
     return { key: 'watch', cls: 'watch', sigCls: 'sig-watch', label: '관찰 · ' + pass + '/3' };
   }
 
+  var NEWS_LABEL = {
+    temporary: { ko: '일시적 이벤트', cls: 'ok' },
+    review: { ko: '검토 필요', cls: 'warn' },
+    structural: { ko: '구조적 훼손 의심', cls: 'bad' }
+  };
+  function newsLabelOf(label) { return NEWS_LABEL[label] || NEWS_LABEL.review; }
+  function fmtSignedPct(n, d) {
+    if (typeof n !== 'number' || !isFinite(n)) return '—';
+    if (d === undefined) d = 1;
+    return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(d) + '%';
+  }
+  function focusCode() {
+    var best = null, bestDd = null;
+    state.watchlist.forEach(function (w) {
+      var dd = drawdownOf(w);
+      if (dd === null) return;
+      if (bestDd === null || dd < bestDd) { bestDd = dd; best = w.code; }
+    });
+    return best;
+  }
+  function ddMeterPct(dd) {
+    if (dd === null) return 0;
+    return clamp((-dd) / 40 * 100, 0, 100);
+  }
+
+  function aiBacktestStripHTML(item) {
+    var bt = aiBtOf(item.code);
+    if (!bt) {
+      return '<div class="ai-strip empty-strip"><span class="aip-label">AI 백테스트</span>' +
+        '<span class="aipill muted">데이터 없음 — snapshot.json 갱신 대기</span></div>';
+    }
+    var shrunk = parseNum(bt.win_rate_shrunk);
+    var raw = parseNum(bt.win_rate);
+    var n = parseNum(bt.n_events);
+    var tier = parseNum(bt.default_threshold_pct);
+    var pills = '<span class="aipill aip-tag">5Y 실측</span>' +
+      '<span class="aipill aip-win" title="실측 ' + (raw === null ? '표본 없음' : fmt(raw, 1) + '%') + ' · Laplace 보정 (wins+1)/(n+2)">보정 승률 <b class="num">' + (shrunk === null ? '—' : fmt(shrunk, 1) + '%') + '</b> <em class="num">(n=' + (n === null ? '—' : n) + ')</em></span>' +
+      '<span class="aipill" title="' + esc(bt.sample_note || '') + '">평균 <b class="num">' + fmtSignedPct(parseNum(bt.avg_return_pct), 1) + '</b></span>' +
+      '<span class="aipill muted" title="' + esc(bt.rule || '') + '">' + (tier !== null ? '진입 ' + tier + '%' : '−15%') + '</span>' +
+      (bt.low_sample ? '<span class="aipill aip-low" title="n < 3 — 통계적 신뢰도 낮음">표본 적음</span>' : '');
+    return '<div class="ai-strip" data-ai="bt">' +
+      '<span class="aip-label">AI 백테스트</span>' + pills +
+      '<button type="button" class="btn btn-sm btn-kelly" data-act="kelly" title="이 보정 승률을 켈리 계산기의 예상 승률 p에 넣습니다">이 승률로 켈리 적용</button>' +
+      '</div>';
+  }
+
+  function aiNewsDetailsHTML(item, openDefault) {
+    var nw = aiNewsOf(item.code);
+    if (!nw) return '';
+    var lbl = newsLabelOf(nw.label);
+    var heads = Array.isArray(nw.headlines) ? nw.headlines.filter(function (h) { return h && h.title; }).slice(0, 3) : [];
+    var lines = nw.lines || {};
+    var lineRows = [
+      ['① 사업 지속', lines.business_intact],
+      ['② 원인 일시성', lines.cause_temporary],
+      ['③ 재무 체력', lines.balance_sheet_ok]
+    ].filter(function (x) { return x[1]; }).map(function (x) {
+      return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>';
+    }).join('');
+    var links = heads.map(function (h) {
+      var tag = h.tag && h.tag !== 'neutral' ? ' <em class="nl-tag ' + esc(h.tag) + '">' + esc((NEWS_LABEL[h.tag] || {}).ko || h.tag) + '</em>' : '';
+      var href = /^https?:\/\//i.test(h.url || '') ? h.url : '';
+      var title = esc(h.title);
+      return '<li>' + (href
+        ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + title + '</a>'
+        : '<span>' + title + '</span>') +
+        '<span class="nl-meta">' + esc(h.publisher || '—') + (h.date ? ' · ' + esc(String(h.date).slice(5)) : '') + '</span>' + tag + '</li>';
+    }).join('');
+    var modeLabel = nw.ai_mode === 'gemini' ? 'Gemini LLM 정제' : '규칙 기반 분류';
+    var bt = aiBtOf(item.code);
+    var modelLine = '';
+    if (bt && bt.prob_est !== null && bt.prob_est !== undefined && state.ai.model) {
+      modelLine = '<div class="wn-model">보조 확률 모델(풀링 로지스틱 · 표본 ' + esc(String(state.ai.model.n_samples || '—')) + '건 · 참고용): 현재 낙폭에서 승리 확률 <b class="num">' + fmt(parseNum(bt.prob_est), 1) + '%</b></div>';
+    }
+    return '<details class="wnews"' + (openDefault ? ' open' : '') + ' data-news="' + esc(item.code) + '">' +
+      '<summary><span class="wn-sum">AI 뉴스 · 3줄 필터 초안</span>' +
+        '<span class="news-badge nb-' + lbl.cls + '">예비: ' + esc(lbl.ko) + '</span>' +
+        '<span class="wn-conf">신뢰도 ' + (nw.confidence === 'medium' ? '중간' : '낮음') + '</span></summary>' +
+      '<div class="wnews-body">' +
+        '<div class="prelim-tag">기사 기반 예비 추정 · 사람의 판정이 아닙니다</div>' +
+        '<p class="wn-line">' + esc(nw.summary || '') + '</p>' +
+        (lineRows ? '<ul class="wn-lines">' + lineRows + '</ul>' : '') +
+        (links ? '<ul class="news-links">' + links + '</ul>' : '') +
+        modelLine +
+        '<div class="wn-foot">' + esc(modeLabel) + ' · 최근 기사 ' + esc(String((nw.headlines || []).length)) + '건 중 ' + heads.length + '건 표시' +
+          (nw.as_of ? ' · ' + esc(mdOf(nw.as_of) || '') : '') + '</div>' +
+      '</div>' +
+    '</details>';
+  }
+
   function watchCardHTML(item) {
     var sg = signalOf(item);
     var dd = drawdownOf(item);
     var cur = item.currency;
     var dp = depthOf(dd);
+    var isFocus = focusCode() === item.code && dd !== null;
     var badge = item.editedAt
       ? '<span class="badge badge-ref edited" data-out="ref">수동 입력</span>'
       : (item.autoAsOf
@@ -630,7 +765,7 @@
     var seg = EVENT_TYPES.map(function (t) {
       return '<button type="button" data-act="type" data-v="' + t.key + '" class="' + (item.eventType === t.key ? 'on' : '') + '">' + t.label + '</button>';
     }).join('');
-    return '<article class="wcard ' + sg.sigCls + '" data-code="' + esc(item.code) + '">' +
+    return '<article class="wcard ' + sg.sigCls + (isFocus ? ' is-focus' : '') + '" data-code="' + esc(item.code) + '">' +
       '<div class="wcard-top">' +
         '<div class="wcard-id"><span class="wcode num">' + esc(item.code) + '</span><span class="wname">' + esc(item.name) + '</span>' +
           (item.market ? '<span class="wmeta">' + esc(item.market) + '</span>' : '') + '</div>' +
@@ -638,8 +773,13 @@
       '</div>' +
       '<div class="wcard-mid">' +
         '<div class="wcard-dd"><span class="dd-num num' + (dd !== null && dd <= -15 ? ' deep' : '') + '" data-out="dd">' + (dd === null ? '—' : pct(dd)) + '</span>' +
-        '<span class="depth-tag ' + dp.cls + '" data-out="depth">' + dp.label + '</span></div>' +
+        '<span class="depth-tag ' + dp.cls + '" data-out="depth">' + dp.label + '</span>' +
+        (isFocus ? '<span class="focus-flag">최대 낙폭</span>' : '') + '</div>' +
+        '<div class="dd-meter" aria-hidden="true"><i class="dm-fill ' + dp.cls + '" data-out="ddbar" style="width:' + ddMeterPct(dd).toFixed(1) + '%"></i>' +
+          '<span class="dm-t" style="left:37.5%"></span><span class="dm-t" style="left:62.5%"></span><span class="dm-t" style="left:87.5%"></span></div>' +
       '</div>' +
+      aiBacktestStripHTML(item) +
+      aiNewsDetailsHTML(item, isFocus) +
       '<div class="wcard-prices">' +
         '<label class="field"><span>현재가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="price" value="' + (item.price === null ? '' : item.price) + '" placeholder="—" aria-label="' + esc(item.code) + ' 현재가"></label>' +
         '<label class="field"><span>고점가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="peak" value="' + (item.peak === null ? '' : item.peak) + '" placeholder="—" aria-label="' + esc(item.code) + ' 고점가"></label>' +
@@ -661,6 +801,7 @@
     var grid = $('#watchGrid');
     grid.innerHTML = state.watchlist.map(watchCardHTML).join('');
     $('#watchEmpty').hidden = state.watchlist.length > 0;
+    renderAiFocus();
   }
 
   function updateWatchOutputs(cardEl) {
@@ -668,7 +809,7 @@
     if (!item) return;
     var dd = drawdownOf(item);
     var sg = signalOf(item);
-    cardEl.className = 'wcard ' + sg.sigCls;
+    cardEl.className = 'wcard ' + sg.sigCls + (cardEl.classList.contains('is-focus') ? ' is-focus' : '');
 
     var ddEl = $('[data-out="dd"]', cardEl);
     ddEl.textContent = dd === null ? '—' : pct(dd);
@@ -679,6 +820,12 @@
     dpEl.textContent = dp.label;
     dpEl.className = 'depth-tag ' + dp.cls;
 
+    var barEl = $('[data-out="ddbar"]', cardEl);
+    if (barEl) {
+      barEl.style.width = ddMeterPct(dd).toFixed(1) + '%';
+      barEl.className = 'dm-fill ' + dp.cls;
+    }
+
     var sigEl = $('[data-out="signal"]', cardEl);
     sigEl.textContent = sg.label;
     sigEl.className = 'signal ' + sg.cls;
@@ -687,6 +834,71 @@
     if (item.editedAt) { refEl.textContent = '수동 입력'; refEl.className = 'badge badge-ref edited'; refEl.title = ''; }
     else if (item.autoAsOf) { refEl.textContent = '자동 갱신 ' + item.autoAsOf; refEl.className = 'badge badge-auto'; refEl.title = item.priceSource || ''; }
     else { refEl.textContent = '참고 ' + ((item.priceAsOf || '').slice(5) || '—'); refEl.className = 'badge badge-ref'; refEl.title = item.priceSource || ''; }
+
+    renderAiFocus();
+  }
+
+  /* ─────────────────────────── 오늘의 AI 신호 strip ─────────────────────────── */
+  function aiNewsModeLabel() {
+    var meta = state.ai && state.ai.meta;
+    return (meta && meta.news_mode === 'gemini') ? 'Gemini LLM' : '규칙 기반';
+  }
+
+  function renderAiFocus() {
+    var box = $('#aiFocus');
+    if (!box) return;
+    var badges = $('#aiEngineBadges');
+    if (badges) {
+      var mode = aiNewsModeLabel();
+      badges.innerHTML =
+        '<span class="af-badge num">백테스트 5Y</span>' +
+        '<span class="af-badge' + (mode === 'Gemini LLM' ? ' af-llm' : '') + '">뉴스 판독: ' + esc(mode) + '</span>' +
+        '<span class="af-badge num">매일 07:00 KST</span>';
+    }
+    var tickerEl = $('#aiFocusTicker'), ddEl = $('#aiFocusDD'), zoneEl = $('#aiFocusZone'), metaEl = $('#aiFocusMeta'), goEl = $('#aiFocusGo');
+    if (!tickerEl || !metaEl) return;
+    var code = focusCode();
+    var item = code ? findWatch(code) : null;
+    var dd = item ? drawdownOf(item) : null;
+    if (!item) {
+      tickerEl.textContent = '—'; ddEl.textContent = '—';
+      zoneEl.textContent = '—'; zoneEl.className = 'af-zone depth-tag';
+      metaEl.innerHTML = '<span class="af-empty">와치리스트에 가격이 입력된 종목이 없습니다.</span>';
+      if (goEl) goEl.disabled = true;
+      return;
+    }
+    tickerEl.textContent = item.code + ' · ' + item.name;
+    ddEl.textContent = dd === null ? '—' : pct(dd);
+    var dp = depthOf(dd);
+    zoneEl.textContent = dp.label;
+    zoneEl.className = 'af-zone depth-tag ' + dp.cls;
+    if (goEl) goEl.disabled = false;
+
+    var bt = aiBtOf(item.code), nw = aiNewsOf(item.code);
+    var html = '';
+    if (bt) {
+      html += '<span class="af-metric">실측 승률 <b class="num">' + (bt.win_rate === null || bt.win_rate === undefined ? '표본 없음' : fmt(parseNum(bt.win_rate), 1) + '%') + '</b></span>' +
+        '<span class="af-metric">5Y 보정 <b class="num">' + fmt(parseNum(bt.win_rate_shrunk), 1) + '%</b> <em class="num">(n=' + esc(String(bt.n_events)) + ')</em></span>' +
+        (bt.low_sample ? '<span class="af-warn">표본 적음</span>' : '');
+    }
+    if (nw) {
+      var lbl = newsLabelOf(nw.label);
+      html += '<span class="news-badge nb-' + lbl.cls + '">뉴스 예비 판독: ' + esc(lbl.ko) + '</span>';
+    }
+    if (!bt && !nw) {
+      html = '<span class="af-empty">AI 데이터 대기 — snapshot.json 자동 갱신(매일 07:00 KST) 시 표시됩니다.</span>';
+    }
+    metaEl.innerHTML = html;
+  }
+
+  function flashKelly() {
+    var card = $('#kellyCard');
+    if (!card) return;
+    if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    setTimeout(function () { card.classList.remove('flash'); }, 2200);
   }
 
   /* ─────────────────────────── 30/30/40 calculator ─────────────────────────── */
@@ -857,6 +1069,59 @@
     $('#kellyLoss').value = k.avgLossPct;
   }
 
+  function renderKellySource() {
+    var el = $('#kellySource');
+    if (!el) return;
+    var s = state.kelly.source;
+    if (s && s.code) {
+      el.textContent = s.label + ' 적용됨' +
+        (s.winRate !== null && s.winRate !== undefined
+          ? ' (' + fmt(s.winRate, 1) + '% · n=' + (s.n === null || s.n === undefined ? '—' : s.n) + ')' : '');
+      el.className = 'src-on';
+      el.title = '워치리스트 AI 백테스트의 Laplace 보정 승률을 예상 승률 p에 적용했습니다';
+    } else {
+      el.textContent = '수동 입력';
+      el.className = 'src-manual';
+      el.title = '직접 입력한 예상 승률 p';
+    }
+  }
+
+  function renderKellyAlloc(r) {
+    var el = $('#kellyAlloc');
+    if (!el) return;
+    if (!r) { el.className = 'kelly-alloc'; el.innerHTML = ''; return; }
+    var amt = r.amountRounded, a1 = r.t1, a2 = r.t2, a3 = r.t3;
+    var tot = a1 + a2 + a3;
+    var w1 = tot > 0 ? (a1 / tot * 100) : 30;
+    var w2 = tot > 0 ? (a2 / tot * 100) : 30;
+    var w3 = tot > 0 ? (a3 / tot * 100) : 40;
+    el.className = 'kelly-alloc' + (amt <= 0 ? ' zero' : '');
+    el.innerHTML =
+      '<div class="ka-head"><span>30 / 30 / 40 분할 배분</span><b class="num">' + won(amt) + '</b></div>' +
+      '<div class="ka-bar" aria-hidden="true">' +
+        '<i class="ka-s1" style="width:' + w1.toFixed(2) + '%"></i>' +
+        '<i class="ka-s2" style="width:' + w2.toFixed(2) + '%"></i>' +
+        '<i class="ka-s3" style="width:' + w3.toFixed(2) + '%"></i>' +
+      '</div>' +
+      '<div class="ka-legend">' +
+        '<div class="ka-item s1"><span class="k">1차 · 30%</span><b class="num">' + won(a1) + '</b></div>' +
+        '<div class="ka-item s2"><span class="k">2차 · 30%</span><b class="num">' + won(a2) + '</b></div>' +
+        '<div class="ka-item s3"><span class="k">3차 · 40%</span><b class="num">' + won(a3) + '</b></div>' +
+      '</div>';
+  }
+
+  function renderKellyEv(k, valid) {
+    var el = $('#kellyEv');
+    if (!el) return;
+    if (!valid) { el.textContent = '기댓값 —'; el.className = 'ev-pill'; return; }
+    var p = k.winRatePct / 100;
+    var ev = p * k.avgWinPct - (1 - p) * k.avgLossPct;
+    var txt = (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(2) + '%';
+    if (ev > 0) { el.textContent = '기댓값 ' + txt + ' · 유리'; el.className = 'ev-pill good'; }
+    else if (ev < 0) { el.textContent = '기댓값 ' + txt + ' · 음수 · 진입 금지'; el.className = 'ev-pill bad'; }
+    else { el.textContent = '기댓값 0.00% · 중립'; el.className = 'ev-pill'; }
+  }
+
   function renderKelly() {
     var k = state.kelly;
     var mode = KELLY_MODES[k.mode] || KELLY_MODES.half;
@@ -866,12 +1131,15 @@
     $('#kellyModeLabel').textContent = mode.label;
     $('#kellyMult').textContent = String(mode.mult);
     $('#kellyBaseNote').textContent = '시드 ' + won(seed) + ' 기준';
+    renderKellySource();
 
     var r = kellyCalc(k.winRatePct, k.avgWinPct, k.avgLossPct, mode.mult, seed);
     var appliedEl = $('#kellyApplied'), fullEl = $('#kellyFull');
     var splitEl = $('#kellySplit'), warnEl = $('#kellyWarn');
 
     if (!r) {
+      renderKellyEv(k, false);
+      renderKellyAlloc(null);
       appliedEl.textContent = '—'; appliedEl.classList.remove('zero');
       fullEl.textContent = '—';
       splitEl.className = 'kelly-split';
@@ -887,6 +1155,8 @@
     fullEl.textContent = (r.fFullPct > 0 ? '+' : '') + fmt(r.fFullPct, 2) + '%';
     appliedEl.textContent = fmt(r.fAppliedPct, 2) + '%';
     appliedEl.classList.toggle('zero', !r.positive || r.fAppliedPct === 0);
+    renderKellyEv(k, true);
+    renderKellyAlloc(r);
     splitEl.className = 'kelly-split' + ((!r.positive || r.fAppliedPct === 0) ? ' zero' : '');
     splitEl.innerHTML =
       '<div class="ks-item ks-main"><span class="k">추천 금액 · ' + fmt(r.fAppliedPct, 2) + '%</span><span class="v num" data-ko="amount">' + won(r.amountRounded) + '</span></div>' +
@@ -1398,9 +1668,29 @@
       $('#' + cfg[0]).addEventListener('input', function (e) {
         var v = parseNum(e.target.value);
         state.kelly[cfg[1]] = clamp(v === null ? 0 : v, cfg[2], cfg[3]);
+        if (cfg[1] === 'winRatePct') state.kelly.source = null;
         saveNow(); renderKelly();
       });
     });
+
+    // 오늘의 AI 신호 → 바로 분석
+    var focusGo = $('#aiFocusGo');
+    if (focusGo) {
+      focusGo.addEventListener('click', function () {
+        var code = focusCode();
+        if (!code) return;
+        setTab('dip', { hash: false, noScroll: true });
+        var card = $$('.wcard').filter(function (c) { return c.dataset.code === code; })[0];
+        if (!card) return;
+        var det = $('details.wnews', card);
+        if (det) det.open = true;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.remove('focus-flash');
+        void card.offsetWidth;
+        card.classList.add('focus-flash');
+        setTimeout(function () { card.classList.remove('focus-flash'); }, 2400);
+      });
+    }
 
     // crisis inputs
     $('#crisisInputs').addEventListener('input', function (e) {
@@ -1490,6 +1780,19 @@
           saveNow(); renderWatchlist(); syncCalcInputs(); renderCalc();
           showToast('종목을 삭제했어요');
         });
+      } else if (act.dataset.act === 'kelly') {
+        var bt = aiBtOf(item.code);
+        if (!bt || parseNum(bt.win_rate_shrunk) === null) return;
+        var wr = Math.round(Number(bt.win_rate_shrunk) * 10) / 10;
+        state.kelly.winRatePct = wr;
+        state.kelly.avgWinPct = 30;
+        state.kelly.avgLossPct = 15;
+        state.kelly.source = { code: item.code, label: item.code + ' 5Y 보정 승률', winRate: wr, n: bt.n_events, at: nowISO() };
+        saveNow();
+        syncKellyInputs();
+        renderKelly();
+        flashKelly();
+        showToast(item.code + ' 5Y 보정 승률 ' + fmt(wr, 1) + '% 적용 → 켈리 계산 갱신' + (bt.low_sample ? ' (표본 적음 주의)' : ''));
       } else if (act.dataset.act === 'calc') {
         state.calc.ticker = item.code;
         state.calc.peak = item.peak;
@@ -1701,6 +2004,10 @@
     applyWatchlistSnapshot: applyWatchlistSnapshot,
     tryAutoApplySnapshot: tryAutoApplySnapshot,
     autoLoadSnapshot: autoLoadSnapshot,
+    applyAiFromSnapshot: applyAiFromSnapshot,
+    aiBtOf: aiBtOf,
+    aiNewsOf: aiNewsOf,
+    focusCode: focusCode,
     KEY: KEY
   };
 })();

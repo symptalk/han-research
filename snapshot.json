@@ -1,10 +1,10 @@
 {
-  "as_of": "2026-12-25T07:41:41+09:00",
+  "as_of": "2026-12-25T17:29:38+09:00",
   "source": "Yahoo Finance (yfinance) · Frankfurter fallback",
   "values": {
     "us10y": 5.03,
     "dxy": 106.06,
-    "usdkrw": 1332.98,
+    "usdkrw": 1338.01,
     "ndx_dev": 1.33,
     "spx_dd": -5.27,
     "vix": 14.82
@@ -58,20 +58,2041 @@
   "field_dates": {
     "us10y": "2026-12-24",
     "dxy": "2026-12-24",
-    "usdkrw": "2026-12-24",
+    "usdkrw": "2026-12-25",
     "ndx_dev": "2026-12-24",
     "spx_dd": "2026-12-24",
     "vix": "2026-12-24"
   },
   "crisis_score": {
-    "total": 325,
+    "total": 329,
     "stage": "주의",
     "subs": {
       "rates": 137,
       "ndx": 49,
-      "krw": 66,
+      "krw": 70,
       "spx": 53,
       "vix": 20
+    }
+  },
+  "ai_meta": {
+    "generated_at": "2026-12-25T17:29:38+09:00",
+    "backtest_window": "5y",
+    "backtest_rule": "−15/−20/−25% 진입 · +30%/−15% · 최대180일 · 동시터치 시 손절 처리",
+    "smoothed_win_rate": "(wins+1)/(n+2) · Laplace prior 50%",
+    "news_mode": "rule-based",
+    "gemini_enabled": false,
+    "model_samples": 61
+  },
+  "ai_backtest_model": {
+    "w": [
+      -0.3526,
+      -0.5616
+    ],
+    "b": 0.9425,
+    "means": [
+      -23.2936,
+      43.0811
+    ],
+    "stds": [
+      6.706,
+      23.5793
+    ],
+    "n_samples": 61,
+    "base_rate_pct": 70.5,
+    "in_sample_accuracy_pct": 60.7,
+    "converged": true,
+    "l2": 1.0,
+    "method": "pure-Python L2 logistic · pooled(진입 낙폭, 20일 변동성) · 참고용",
+    "features": [
+      "entry_dd_pct",
+      "entry_vol20_pct"
+    ]
+  },
+  "ai_backtest": {
+    "AAPL": {
+      "threshold_pct": -15,
+      "win_rate": 66.7,
+      "win_rate_shrunk": 60.0,
+      "n_events": 3,
+      "wins": 2,
+      "losses": 1,
+      "timeouts": 0,
+      "tp_hits": 2,
+      "sl_hits": 1,
+      "avg_return_pct": 15.0,
+      "avg_win_pct": 30.0,
+      "avg_loss_pct": -15.0,
+      "median_hold_days": 90.0,
+      "ev_pct": 12.0,
+      "low_sample": false,
+      "open_now": 0,
+      "rule": "−15% 진입 · +30%/−15% · 최대180일",
+      "window": "5y",
+      "sample_note": "5년 3회 중 2승 1패 (실측 66.7% → 보정 60.0%)",
+      "trades": [
+        {
+          "entry_date": "2022-12-23",
+          "entry_price": 131.86,
+          "entry_dd_pct": -27.92,
+          "entry_vol20": 32.34,
+          "exit_date": "2023-05-05",
+          "exit_price": 171.418,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 90
+        },
+        {
+          "entry_date": "2023-10-26",
+          "entry_price": 166.89,
+          "entry_dd_pct": -15.81,
+          "entry_vol20": 15.93,
+          "exit_date": "2024-06-12",
+          "exit_price": 216.957,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 157
+        },
+        {
+          "entry_date": "2025-03-11",
+          "entry_price": 220.84,
+          "entry_dd_pct": -15.09,
+          "entry_vol20": 28.45,
+          "exit_date": "2025-04-04",
+          "exit_price": 187.714,
+          "outcome": "sl",
+          "return_pct": -15.0,
+          "hold_days": 18
+        }
+      ],
+      "default_threshold_pct": -15,
+      "tiers": {
+        "15": {
+          "threshold_pct": -15,
+          "win_rate": 66.7,
+          "win_rate_shrunk": 60.0,
+          "n_events": 3,
+          "wins": 2,
+          "losses": 1,
+          "timeouts": 0,
+          "tp_hits": 2,
+          "sl_hits": 1,
+          "avg_return_pct": 15.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 90.0,
+          "ev_pct": 12.0,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−15% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 3회 중 2승 1패 (실측 66.7% → 보정 60.0%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 131.86,
+              "entry_dd_pct": -27.92,
+              "entry_vol20": 32.34,
+              "exit_date": "2023-05-05",
+              "exit_price": 171.418,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 90
+            },
+            {
+              "entry_date": "2023-10-26",
+              "entry_price": 166.89,
+              "entry_dd_pct": -15.81,
+              "entry_vol20": 15.93,
+              "exit_date": "2024-06-12",
+              "exit_price": 216.957,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 157
+            },
+            {
+              "entry_date": "2025-03-11",
+              "entry_price": 220.84,
+              "entry_dd_pct": -15.09,
+              "entry_vol20": 28.45,
+              "exit_date": "2025-04-04",
+              "exit_price": 187.714,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 18
+            }
+          ]
+        },
+        "20": {
+          "threshold_pct": -20,
+          "win_rate": 66.7,
+          "win_rate_shrunk": 60.0,
+          "n_events": 3,
+          "wins": 2,
+          "losses": 1,
+          "timeouts": 0,
+          "tp_hits": 2,
+          "sl_hits": 1,
+          "avg_return_pct": 15.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 90.0,
+          "ev_pct": 12.0,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−20% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 3회 중 2승 1패 (실측 66.7% → 보정 60.0%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 131.86,
+              "entry_dd_pct": -27.92,
+              "entry_vol20": 32.34,
+              "exit_date": "2023-05-05",
+              "exit_price": 171.418,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 90
+            },
+            {
+              "entry_date": "2025-04-03",
+              "entry_price": 203.19,
+              "entry_dd_pct": -21.88,
+              "entry_vol20": 43.54,
+              "exit_date": "2025-04-08",
+              "exit_price": 172.7115,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 3
+            },
+            {
+              "entry_date": "2025-05-02",
+              "entry_price": 205.35,
+              "entry_dd_pct": -21.05,
+              "entry_vol20": 72.93,
+              "exit_date": "2025-10-27",
+              "exit_price": 266.955,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 122
+            }
+          ]
+        },
+        "25": {
+          "threshold_pct": -25,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 75.0,
+          "n_events": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 2,
+          "sl_hits": 0,
+          "avg_return_pct": 30.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": null,
+          "median_hold_days": 102.0,
+          "ev_pct": 18.75,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−25% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 131.86,
+              "entry_dd_pct": -27.92,
+              "entry_vol20": 32.34,
+              "exit_date": "2023-05-05",
+              "exit_price": 171.418,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 90
+            },
+            {
+              "entry_date": "2025-04-04",
+              "entry_price": 188.38,
+              "entry_dd_pct": -27.57,
+              "entry_vol20": 48.25,
+              "exit_date": "2025-09-19",
+              "exit_price": 244.894,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 115
+            }
+          ]
+        }
+      },
+      "current_dd_pct": -4.2,
+      "current_vol20": 20.5,
+      "prob_est": 61.7
+    },
+    "GOOGL": {
+      "threshold_pct": -25,
+      "win_rate": 100.0,
+      "win_rate_shrunk": 75.0,
+      "n_events": 2,
+      "wins": 2,
+      "losses": 0,
+      "timeouts": 0,
+      "tp_hits": 2,
+      "sl_hits": 0,
+      "avg_return_pct": 30.0,
+      "avg_win_pct": 30.0,
+      "avg_loss_pct": null,
+      "median_hold_days": 92.0,
+      "ev_pct": 18.75,
+      "low_sample": true,
+      "open_now": 1,
+      "rule": "−25% 진입 · +30%/−15% · 최대180일",
+      "window": "5y",
+      "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+      "trades": [
+        {
+          "entry_date": "2022-12-23",
+          "entry_price": 89.23,
+          "entry_dd_pct": -41.12,
+          "entry_vol20": 33.62,
+          "exit_date": "2023-05-11",
+          "exit_price": 115.999,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 94
+        },
+        {
+          "entry_date": "2025-03-28",
+          "entry_price": 154.33,
+          "entry_dd_pct": -25.46,
+          "entry_vol20": 35.17,
+          "exit_date": "2025-08-08",
+          "exit_price": 200.629,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 91
+        }
+      ],
+      "default_threshold_pct": -25,
+      "tiers": {
+        "15": {
+          "threshold_pct": -15,
+          "win_rate": 66.7,
+          "win_rate_shrunk": 62.5,
+          "n_events": 6,
+          "wins": 4,
+          "losses": 2,
+          "timeouts": 0,
+          "tp_hits": 4,
+          "sl_hits": 2,
+          "avg_return_pct": 15.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 73.0,
+          "ev_pct": 13.12,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−15% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 6회 중 4승 2패 (실측 66.7% → 보정 62.5%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 89.23,
+              "entry_dd_pct": -41.12,
+              "entry_vol20": 33.62,
+              "exit_date": "2023-05-11",
+              "exit_price": 115.999,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 94
+            },
+            {
+              "entry_date": "2024-08-05",
+              "entry_price": 159.25,
+              "entry_dd_pct": -16.95,
+              "entry_vol20": 30.42,
+              "exit_date": "2025-02-04",
+              "exit_price": 207.025,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 125
+            },
+            {
+              "entry_date": "2025-02-25",
+              "entry_price": 175.42,
+              "entry_dd_pct": -15.28,
+              "entry_vol20": 35.35,
+              "exit_date": "2025-04-04",
+              "exit_price": 149.107,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 28
+            },
+            {
+              "entry_date": "2025-06-12",
+              "entry_price": 175.7,
+              "entry_dd_pct": -15.14,
+              "entry_vol20": 23.61,
+              "exit_date": "2025-09-03",
+              "exit_price": 228.41,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 56
+            },
+            {
+              "entry_date": "2026-03-24",
+              "entry_price": 290.44,
+              "entry_dd_pct": -16.78,
+              "entry_vol20": 23.22,
+              "exit_date": "2026-04-30",
+              "exit_price": 377.572,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 26
+            },
+            {
+              "entry_date": "2026-06-23",
+              "entry_price": 346.13,
+              "entry_dd_pct": -15.29,
+              "entry_vol20": 32.61,
+              "exit_date": "2026-10-29",
+              "exit_price": 294.2105,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 90
+            }
+          ]
+        },
+        "20": {
+          "threshold_pct": -20,
+          "win_rate": 80.0,
+          "win_rate_shrunk": 71.4,
+          "n_events": 5,
+          "wins": 4,
+          "losses": 1,
+          "timeouts": 0,
+          "tp_hits": 4,
+          "sl_hits": 1,
+          "avg_return_pct": 21.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 85.0,
+          "ev_pct": 17.14,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−20% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 5회 중 4승 1패 (실측 80.0% → 보정 71.4%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 89.23,
+              "entry_dd_pct": -41.12,
+              "entry_vol20": 33.62,
+              "exit_date": "2023-05-11",
+              "exit_price": 115.999,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 94
+            },
+            {
+              "entry_date": "2024-09-06",
+              "entry_price": 150.92,
+              "entry_dd_pct": -21.29,
+              "entry_vol20": 25.1,
+              "exit_date": "2024-12-16",
+              "exit_price": 196.196,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 70
+            },
+            {
+              "entry_date": "2025-03-11",
+              "entry_price": 164.04,
+              "entry_dd_pct": -20.77,
+              "entry_vol20": 25.61,
+              "exit_date": "2025-08-29",
+              "exit_price": 213.252,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 119
+            },
+            {
+              "entry_date": "2026-03-27",
+              "entry_price": 274.34,
+              "entry_dd_pct": -21.39,
+              "entry_vol20": 24.83,
+              "exit_date": "2026-04-30",
+              "exit_price": 356.642,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 23
+            },
+            {
+              "entry_date": "2026-07-23",
+              "entry_price": 317.69,
+              "entry_dd_pct": -22.25,
+              "entry_vol20": 40.43,
+              "exit_date": "2026-11-20",
+              "exit_price": 270.0365,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 85
+            }
+          ]
+        },
+        "25": {
+          "threshold_pct": -25,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 75.0,
+          "n_events": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 2,
+          "sl_hits": 0,
+          "avg_return_pct": 30.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": null,
+          "median_hold_days": 92.0,
+          "ev_pct": 18.75,
+          "low_sample": true,
+          "open_now": 1,
+          "rule": "−25% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 89.23,
+              "entry_dd_pct": -41.12,
+              "entry_vol20": 33.62,
+              "exit_date": "2023-05-11",
+              "exit_price": 115.999,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 94
+            },
+            {
+              "entry_date": "2025-03-28",
+              "entry_price": 154.33,
+              "entry_dd_pct": -25.46,
+              "entry_vol20": 35.17,
+              "exit_date": "2025-08-08",
+              "exit_price": 200.629,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 91
+            }
+          ]
+        }
+      },
+      "current_dd_pct": -28.3,
+      "current_vol20": 39.9,
+      "prob_est": 78.3
+    },
+    "QQQ": {
+      "threshold_pct": -15,
+      "win_rate": 100.0,
+      "win_rate_shrunk": 75.0,
+      "n_events": 2,
+      "wins": 2,
+      "losses": 0,
+      "timeouts": 0,
+      "tp_hits": 2,
+      "sl_hits": 0,
+      "avg_return_pct": 30.0,
+      "avg_win_pct": 30.0,
+      "avg_loss_pct": null,
+      "median_hold_days": 108.0,
+      "ev_pct": 18.75,
+      "low_sample": true,
+      "open_now": 1,
+      "rule": "−15% 진입 · +30%/−15% · 최대180일",
+      "window": "5y",
+      "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+      "trades": [
+        {
+          "entry_date": "2022-12-23",
+          "entry_price": 267.36,
+          "entry_dd_pct": -33.92,
+          "entry_vol20": 26.75,
+          "exit_date": "2023-05-26",
+          "exit_price": 347.568,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 105
+        },
+        {
+          "entry_date": "2025-04-03",
+          "entry_price": 450.66,
+          "entry_dd_pct": -16.67,
+          "entry_vol20": 30.41,
+          "exit_date": "2025-09-12",
+          "exit_price": 585.858,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 111
+        }
+      ],
+      "default_threshold_pct": -15,
+      "tiers": {
+        "15": {
+          "threshold_pct": -15,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 75.0,
+          "n_events": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 2,
+          "sl_hits": 0,
+          "avg_return_pct": 30.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": null,
+          "median_hold_days": 108.0,
+          "ev_pct": 18.75,
+          "low_sample": true,
+          "open_now": 1,
+          "rule": "−15% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 267.36,
+              "entry_dd_pct": -33.92,
+              "entry_vol20": 26.75,
+              "exit_date": "2023-05-26",
+              "exit_price": 347.568,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 105
+            },
+            {
+              "entry_date": "2025-04-03",
+              "entry_price": 450.66,
+              "entry_dd_pct": -16.67,
+              "entry_vol20": 30.41,
+              "exit_date": "2025-09-12",
+              "exit_price": 585.858,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 111
+            }
+          ]
+        },
+        "20": {
+          "threshold_pct": -20,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 75.0,
+          "n_events": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 2,
+          "sl_hits": 0,
+          "avg_return_pct": 30.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": null,
+          "median_hold_days": 81.0,
+          "ev_pct": 18.75,
+          "low_sample": true,
+          "open_now": 1,
+          "rule": "−20% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 267.36,
+              "entry_dd_pct": -33.92,
+              "entry_vol20": 26.75,
+              "exit_date": "2023-05-26",
+              "exit_price": 347.568,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 105
+            },
+            {
+              "entry_date": "2025-04-04",
+              "entry_price": 422.67,
+              "entry_dd_pct": -21.85,
+              "entry_vol20": 36.15,
+              "exit_date": "2025-06-27",
+              "exit_price": 549.471,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 57
+            }
+          ]
+        },
+        "25": {
+          "threshold_pct": -25,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 66.7,
+          "n_events": 1,
+          "wins": 1,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 1,
+          "sl_hits": 0,
+          "avg_return_pct": 30.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": null,
+          "median_hold_days": 105.0,
+          "ev_pct": 15.0,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−25% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 1회 중 1승 0패 (실측 100.0% → 보정 66.7%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 267.36,
+              "entry_dd_pct": -33.92,
+              "entry_vol20": 26.75,
+              "exit_date": "2023-05-26",
+              "exit_price": 347.568,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 105
+            }
+          ]
+        }
+      },
+      "current_dd_pct": -10.8,
+      "current_vol20": 28.6,
+      "prob_est": 65.3
+    },
+    "IVV": {
+      "threshold_pct": -15,
+      "win_rate": 100.0,
+      "win_rate_shrunk": 75.0,
+      "n_events": 2,
+      "wins": 2,
+      "losses": 0,
+      "timeouts": 1,
+      "tp_hits": 1,
+      "sl_hits": 0,
+      "avg_return_pct": 23.9,
+      "avg_win_pct": 23.9,
+      "avg_loss_pct": null,
+      "median_hold_days": 144.0,
+      "ev_pct": 18.75,
+      "low_sample": true,
+      "open_now": 0,
+      "rule": "−15% 진입 · +30%/−15% · 최대180일",
+      "window": "5y",
+      "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+      "trades": [
+        {
+          "entry_date": "2022-12-23",
+          "entry_price": 384.59,
+          "entry_dd_pct": -20.22,
+          "entry_vol20": 20.28,
+          "exit_date": "2023-09-14",
+          "exit_price": 452.89,
+          "outcome": "timeout",
+          "return_pct": 17.76,
+          "hold_days": 180
+        },
+        {
+          "entry_date": "2025-04-04",
+          "entry_price": 507.61,
+          "entry_dd_pct": -17.63,
+          "entry_vol20": 31.36,
+          "exit_date": "2025-09-11",
+          "exit_price": 659.893,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 109
+        }
+      ],
+      "default_threshold_pct": -15,
+      "tiers": {
+        "15": {
+          "threshold_pct": -15,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 75.0,
+          "n_events": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 1,
+          "tp_hits": 1,
+          "sl_hits": 0,
+          "avg_return_pct": 23.9,
+          "avg_win_pct": 23.9,
+          "avg_loss_pct": null,
+          "median_hold_days": 144.0,
+          "ev_pct": 18.75,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−15% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 384.59,
+              "entry_dd_pct": -20.22,
+              "entry_vol20": 20.28,
+              "exit_date": "2023-09-14",
+              "exit_price": 452.89,
+              "outcome": "timeout",
+              "return_pct": 17.76,
+              "hold_days": 180
+            },
+            {
+              "entry_date": "2025-04-04",
+              "entry_price": 507.61,
+              "entry_dd_pct": -17.63,
+              "entry_vol20": 31.36,
+              "exit_date": "2025-09-11",
+              "exit_price": 659.893,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 109
+            }
+          ]
+        },
+        "20": {
+          "threshold_pct": -20,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 66.7,
+          "n_events": 1,
+          "wins": 1,
+          "losses": 0,
+          "timeouts": 1,
+          "tp_hits": 0,
+          "sl_hits": 0,
+          "avg_return_pct": 17.8,
+          "avg_win_pct": 17.8,
+          "avg_loss_pct": null,
+          "median_hold_days": 180.0,
+          "ev_pct": 15.0,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−20% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 1회 중 1승 0패 (실측 100.0% → 보정 66.7%)",
+          "trades": [
+            {
+              "entry_date": "2022-12-23",
+              "entry_price": 384.59,
+              "entry_dd_pct": -20.22,
+              "entry_vol20": 20.28,
+              "exit_date": "2023-09-14",
+              "exit_price": 452.89,
+              "outcome": "timeout",
+              "return_pct": 17.76,
+              "hold_days": 180
+            }
+          ]
+        },
+        "25": {
+          "threshold_pct": -25,
+          "win_rate": null,
+          "win_rate_shrunk": 50.0,
+          "n_events": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 0,
+          "sl_hits": 0,
+          "avg_return_pct": null,
+          "avg_win_pct": null,
+          "avg_loss_pct": null,
+          "median_hold_days": null,
+          "ev_pct": 7.5,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−25% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 0회 — 표본 없음 (보정 50% 가정)",
+          "trades": []
+        }
+      },
+      "current_dd_pct": -5.4,
+      "current_vol20": 21.0,
+      "prob_est": 62.9
+    },
+    "SCHD": {
+      "threshold_pct": -15,
+      "win_rate": 100.0,
+      "win_rate_shrunk": 75.0,
+      "n_events": 2,
+      "wins": 2,
+      "losses": 0,
+      "timeouts": 2,
+      "tp_hits": 0,
+      "sl_hits": 0,
+      "avg_return_pct": 16.2,
+      "avg_win_pct": 16.2,
+      "avg_loss_pct": null,
+      "median_hold_days": 180.0,
+      "ev_pct": 18.75,
+      "low_sample": true,
+      "open_now": 0,
+      "rule": "−15% 진입 · +30%/−15% · 최대180일",
+      "window": "5y",
+      "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+      "trades": [
+        {
+          "entry_date": "2023-10-27",
+          "entry_price": 22.3,
+          "entry_dd_pct": -15.84,
+          "entry_vol20": 13.0,
+          "exit_date": "2024-07-18",
+          "exit_price": 27.2033,
+          "outcome": "timeout",
+          "return_pct": 21.99,
+          "hold_days": 180
+        },
+        {
+          "entry_date": "2025-04-07",
+          "entry_price": 24.94,
+          "entry_dd_pct": -16.08,
+          "entry_vol20": 26.31,
+          "exit_date": "2025-12-23",
+          "exit_price": 27.54,
+          "outcome": "timeout",
+          "return_pct": 10.43,
+          "hold_days": 180
+        }
+      ],
+      "default_threshold_pct": -15,
+      "tiers": {
+        "15": {
+          "threshold_pct": -15,
+          "win_rate": 100.0,
+          "win_rate_shrunk": 75.0,
+          "n_events": 2,
+          "wins": 2,
+          "losses": 0,
+          "timeouts": 2,
+          "tp_hits": 0,
+          "sl_hits": 0,
+          "avg_return_pct": 16.2,
+          "avg_win_pct": 16.2,
+          "avg_loss_pct": null,
+          "median_hold_days": 180.0,
+          "ev_pct": 18.75,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−15% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 2회 중 2승 0패 (실측 100.0% → 보정 75.0%)",
+          "trades": [
+            {
+              "entry_date": "2023-10-27",
+              "entry_price": 22.3,
+              "entry_dd_pct": -15.84,
+              "entry_vol20": 13.0,
+              "exit_date": "2024-07-18",
+              "exit_price": 27.2033,
+              "outcome": "timeout",
+              "return_pct": 21.99,
+              "hold_days": 180
+            },
+            {
+              "entry_date": "2025-04-07",
+              "entry_price": 24.94,
+              "entry_dd_pct": -16.08,
+              "entry_vol20": 26.31,
+              "exit_date": "2025-12-23",
+              "exit_price": 27.54,
+              "outcome": "timeout",
+              "return_pct": 10.43,
+              "hold_days": 180
+            }
+          ]
+        },
+        "20": {
+          "threshold_pct": -20,
+          "win_rate": null,
+          "win_rate_shrunk": 50.0,
+          "n_events": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 0,
+          "sl_hits": 0,
+          "avg_return_pct": null,
+          "avg_win_pct": null,
+          "avg_loss_pct": null,
+          "median_hold_days": null,
+          "ev_pct": 7.5,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−20% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 0회 — 표본 없음 (보정 50% 가정)",
+          "trades": []
+        },
+        "25": {
+          "threshold_pct": -25,
+          "win_rate": null,
+          "win_rate_shrunk": 50.0,
+          "n_events": 0,
+          "wins": 0,
+          "losses": 0,
+          "timeouts": 0,
+          "tp_hits": 0,
+          "sl_hits": 0,
+          "avg_return_pct": null,
+          "avg_win_pct": null,
+          "avg_loss_pct": null,
+          "median_hold_days": null,
+          "ev_pct": 7.5,
+          "low_sample": true,
+          "open_now": 0,
+          "rule": "−25% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 0회 — 표본 없음 (보정 50% 가정)",
+          "trades": []
+        }
+      },
+      "current_dd_pct": -4.3,
+      "current_vol20": 16.3,
+      "prob_est": 64.1
+    },
+    "005380": {
+      "threshold_pct": -25,
+      "win_rate": 50.0,
+      "win_rate_shrunk": 50.0,
+      "n_events": 4,
+      "wins": 2,
+      "losses": 2,
+      "timeouts": 0,
+      "tp_hits": 2,
+      "sl_hits": 2,
+      "avg_return_pct": 7.5,
+      "avg_win_pct": 30.0,
+      "avg_loss_pct": -15.0,
+      "median_hold_days": 66.0,
+      "ev_pct": 7.5,
+      "low_sample": false,
+      "open_now": 0,
+      "rule": "−25% 진입 · +30%/−15% · 최대180일",
+      "window": "5y",
+      "sample_note": "5년 4회 중 2승 2패 (실측 50.0% → 보정 50.0%)",
+      "trades": [
+        {
+          "entry_date": "2023-01-04",
+          "entry_price": 160500.0,
+          "entry_dd_pct": -26.21,
+          "entry_vol20": 26.0,
+          "exit_date": "2023-05-10",
+          "exit_price": 208650.0,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 85
+        },
+        {
+          "entry_date": "2024-08-05",
+          "entry_price": 224000.0,
+          "entry_dd_pct": -25.21,
+          "entry_vol20": 44.95,
+          "exit_date": "2025-03-04",
+          "exit_price": 190400.0,
+          "outcome": "sl",
+          "return_pct": -15.0,
+          "hold_days": 136
+        },
+        {
+          "entry_date": "2026-03-04",
+          "entry_price": 501000.0,
+          "entry_dd_pct": -27.07,
+          "entry_vol20": 98.84,
+          "exit_date": "2026-05-11",
+          "exit_price": 651300.0,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 46
+        },
+        {
+          "entry_date": "2026-06-22",
+          "entry_price": 581000.0,
+          "entry_dd_pct": -25.8,
+          "entry_vol20": 63.11,
+          "exit_date": "2026-06-24",
+          "exit_price": 493850.0,
+          "outcome": "sl",
+          "return_pct": -15.0,
+          "hold_days": 2
+        }
+      ],
+      "default_threshold_pct": -25,
+      "tiers": {
+        "15": {
+          "threshold_pct": -15,
+          "win_rate": 71.4,
+          "win_rate_shrunk": 66.7,
+          "n_events": 7,
+          "wins": 5,
+          "losses": 2,
+          "timeouts": 0,
+          "tp_hits": 5,
+          "sl_hits": 2,
+          "avg_return_pct": 17.1,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 50.0,
+          "ev_pct": 15.0,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−15% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 7회 중 5승 2패 (실측 71.4% → 보정 66.7%)",
+          "trades": [
+            {
+              "entry_date": "2023-01-04",
+              "entry_price": 160500.0,
+              "entry_dd_pct": -26.21,
+              "entry_vol20": 26.0,
+              "exit_date": "2023-05-10",
+              "exit_price": 208650.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 85
+            },
+            {
+              "entry_date": "2023-10-26",
+              "entry_price": 179500.0,
+              "entry_dd_pct": -15.13,
+              "entry_vol20": 17.78,
+              "exit_date": "2024-02-05",
+              "exit_price": 233350.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 69
+            },
+            {
+              "entry_date": "2024-04-02",
+              "entry_price": 220000.0,
+              "entry_dd_pct": -15.71,
+              "entry_vol20": 35.73,
+              "exit_date": "2024-06-18",
+              "exit_price": 286000.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 50
+            },
+            {
+              "entry_date": "2024-07-25",
+              "entry_price": 251500.0,
+              "entry_dd_pct": -16.03,
+              "entry_vol20": 32.7,
+              "exit_date": "2024-11-01",
+              "exit_price": 213775.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 64
+            },
+            {
+              "entry_date": "2026-01-26",
+              "entry_price": 492500.0,
+              "entry_dd_pct": -16.53,
+              "entry_vol20": 96.87,
+              "exit_date": "2026-02-27",
+              "exit_price": 640250.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 21
+            },
+            {
+              "entry_date": "2026-03-04",
+              "entry_price": 501000.0,
+              "entry_dd_pct": -27.07,
+              "entry_vol20": 98.84,
+              "exit_date": "2026-05-11",
+              "exit_price": 651300.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 46
+            },
+            {
+              "entry_date": "2026-05-19",
+              "entry_price": 604000.0,
+              "entry_dd_pct": -22.01,
+              "entry_vol20": 70.56,
+              "exit_date": "2026-06-23",
+              "exit_price": 513400.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 23
+            }
+          ]
+        },
+        "20": {
+          "threshold_pct": -20,
+          "win_rate": 66.7,
+          "win_rate_shrunk": 62.5,
+          "n_events": 6,
+          "wins": 4,
+          "losses": 2,
+          "timeouts": 0,
+          "tp_hits": 4,
+          "sl_hits": 2,
+          "avg_return_pct": 15.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 52.0,
+          "ev_pct": 13.12,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−20% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 6회 중 4승 2패 (실측 66.7% → 보정 62.5%)",
+          "trades": [
+            {
+              "entry_date": "2023-01-04",
+              "entry_price": 160500.0,
+              "entry_dd_pct": -26.21,
+              "entry_vol20": 26.0,
+              "exit_date": "2023-05-10",
+              "exit_price": 208650.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 85
+            },
+            {
+              "entry_date": "2024-08-05",
+              "entry_price": 224000.0,
+              "entry_dd_pct": -25.21,
+              "entry_vol20": 44.95,
+              "exit_date": "2025-03-04",
+              "exit_price": 190400.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 136
+            },
+            {
+              "entry_date": "2025-07-31",
+              "entry_price": 213000.0,
+              "entry_dd_pct": -22.69,
+              "entry_vol20": 39.9,
+              "exit_date": "2025-10-30",
+              "exit_price": 276900.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 58
+            },
+            {
+              "entry_date": "2026-02-06",
+              "entry_price": 467500.0,
+              "entry_dd_pct": -20.76,
+              "entry_vol20": 96.83,
+              "exit_date": "2026-02-26",
+              "exit_price": 607750.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 11
+            },
+            {
+              "entry_date": "2026-03-04",
+              "entry_price": 501000.0,
+              "entry_dd_pct": -27.07,
+              "entry_vol20": 98.84,
+              "exit_date": "2026-05-11",
+              "exit_price": 651300.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 46
+            },
+            {
+              "entry_date": "2026-05-19",
+              "entry_price": 604000.0,
+              "entry_dd_pct": -22.01,
+              "entry_vol20": 70.56,
+              "exit_date": "2026-06-23",
+              "exit_price": 513400.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 23
+            }
+          ]
+        },
+        "25": {
+          "threshold_pct": -25,
+          "win_rate": 50.0,
+          "win_rate_shrunk": 50.0,
+          "n_events": 4,
+          "wins": 2,
+          "losses": 2,
+          "timeouts": 0,
+          "tp_hits": 2,
+          "sl_hits": 2,
+          "avg_return_pct": 7.5,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 66.0,
+          "ev_pct": 7.5,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−25% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 4회 중 2승 2패 (실측 50.0% → 보정 50.0%)",
+          "trades": [
+            {
+              "entry_date": "2023-01-04",
+              "entry_price": 160500.0,
+              "entry_dd_pct": -26.21,
+              "entry_vol20": 26.0,
+              "exit_date": "2023-05-10",
+              "exit_price": 208650.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 85
+            },
+            {
+              "entry_date": "2024-08-05",
+              "entry_price": 224000.0,
+              "entry_dd_pct": -25.21,
+              "entry_vol20": 44.95,
+              "exit_date": "2025-03-04",
+              "exit_price": 190400.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 136
+            },
+            {
+              "entry_date": "2026-03-04",
+              "entry_price": 501000.0,
+              "entry_dd_pct": -27.07,
+              "entry_vol20": 98.84,
+              "exit_date": "2026-05-11",
+              "exit_price": 651300.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 46
+            },
+            {
+              "entry_date": "2026-06-22",
+              "entry_price": 581000.0,
+              "entry_dd_pct": -25.8,
+              "entry_vol20": 63.11,
+              "exit_date": "2026-06-24",
+              "exit_price": 493850.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 2
+            }
+          ]
+        }
+      },
+      "current_dd_pct": -58.3,
+      "current_vol20": 61.1,
+      "prob_est": 91.3
+    },
+    "000270": {
+      "threshold_pct": -25,
+      "win_rate": 25.0,
+      "win_rate_shrunk": 33.3,
+      "n_events": 4,
+      "wins": 1,
+      "losses": 3,
+      "timeouts": 0,
+      "tp_hits": 1,
+      "sl_hits": 3,
+      "avg_return_pct": -3.8,
+      "avg_win_pct": 30.0,
+      "avg_loss_pct": -15.0,
+      "median_hold_days": 68.0,
+      "ev_pct": 0.0,
+      "low_sample": false,
+      "open_now": 0,
+      "rule": "−25% 진입 · +30%/−15% · 최대180일",
+      "window": "5y",
+      "sample_note": "5년 4회 중 1승 3패 (실측 25.0% → 보정 33.3%)",
+      "trades": [
+        {
+          "entry_date": "2023-01-04",
+          "entry_price": 62000.0,
+          "entry_dd_pct": -28.98,
+          "entry_vol20": 33.36,
+          "exit_date": "2023-03-31",
+          "exit_price": 80600.0,
+          "outcome": "tp",
+          "return_pct": 30.0,
+          "hold_days": 59
+        },
+        {
+          "entry_date": "2024-08-05",
+          "entry_price": 96300.0,
+          "entry_dd_pct": -28.67,
+          "entry_vol20": 43.87,
+          "exit_date": "2025-04-11",
+          "exit_price": 81855.0,
+          "outcome": "sl",
+          "return_pct": -15.0,
+          "hold_days": 164
+        },
+        {
+          "entry_date": "2026-03-04",
+          "entry_price": 156700.0,
+          "entry_dd_pct": -26.26,
+          "entry_vol20": 85.54,
+          "exit_date": "2026-06-26",
+          "exit_price": 133195.0,
+          "outcome": "sl",
+          "return_pct": -15.0,
+          "hold_days": 78
+        },
+        {
+          "entry_date": "2026-07-07",
+          "entry_price": 153700.0,
+          "entry_dd_pct": -27.67,
+          "entry_vol20": 61.58,
+          "exit_date": "2026-07-24",
+          "exit_price": 130645.0,
+          "outcome": "sl",
+          "return_pct": -15.0,
+          "hold_days": 12
+        }
+      ],
+      "default_threshold_pct": -25,
+      "tiers": {
+        "15": {
+          "threshold_pct": -15,
+          "win_rate": 66.7,
+          "win_rate_shrunk": 62.5,
+          "n_events": 6,
+          "wins": 4,
+          "losses": 2,
+          "timeouts": 0,
+          "tp_hits": 4,
+          "sl_hits": 2,
+          "avg_return_pct": 15.0,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 87.0,
+          "ev_pct": 13.12,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−15% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 6회 중 4승 2패 (실측 66.7% → 보정 62.5%)",
+          "trades": [
+            {
+              "entry_date": "2023-01-04",
+              "entry_price": 62000.0,
+              "entry_dd_pct": -28.98,
+              "entry_vol20": 33.36,
+              "exit_date": "2023-03-31",
+              "exit_price": 80600.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 59
+            },
+            {
+              "entry_date": "2023-08-07",
+              "entry_price": 77600.0,
+              "entry_dd_pct": -15.56,
+              "entry_vol20": 25.72,
+              "exit_date": "2023-12-28",
+              "exit_price": 100880.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 96
+            },
+            {
+              "entry_date": "2024-03-25",
+              "entry_price": 111500.0,
+              "entry_dd_pct": -15.34,
+              "entry_vol20": 46.42,
+              "exit_date": "2024-10-17",
+              "exit_price": 94775.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 136
+            },
+            {
+              "entry_date": "2025-07-25",
+              "entry_price": 104100.0,
+              "entry_dd_pct": -15.71,
+              "entry_vol20": 34.88,
+              "exit_date": "2026-01-12",
+              "exit_price": 135330.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 111
+            },
+            {
+              "entry_date": "2026-01-28",
+              "entry_price": 149700.0,
+              "entry_dd_pct": -15.42,
+              "entry_vol20": 70.84,
+              "exit_date": "2026-02-25",
+              "exit_price": 194610.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 17
+            },
+            {
+              "entry_date": "2026-03-04",
+              "entry_price": 156700.0,
+              "entry_dd_pct": -26.26,
+              "entry_vol20": 85.54,
+              "exit_date": "2026-06-26",
+              "exit_price": 133195.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 78
+            }
+          ]
+        },
+        "20": {
+          "threshold_pct": -20,
+          "win_rate": 33.3,
+          "win_rate_shrunk": 40.0,
+          "n_events": 3,
+          "wins": 1,
+          "losses": 2,
+          "timeouts": 1,
+          "tp_hits": 1,
+          "sl_hits": 1,
+          "avg_return_pct": 3.8,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -9.3,
+          "median_hold_days": 78.0,
+          "ev_pct": 3.0,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−20% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 3회 중 1승 2패 (실측 33.3% → 보정 40.0%)",
+          "trades": [
+            {
+              "entry_date": "2023-01-04",
+              "entry_price": 62000.0,
+              "entry_dd_pct": -28.98,
+              "entry_vol20": 33.36,
+              "exit_date": "2023-03-31",
+              "exit_price": 80600.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 59
+            },
+            {
+              "entry_date": "2024-04-02",
+              "entry_price": 104700.0,
+              "entry_dd_pct": -20.5,
+              "entry_vol20": 38.11,
+              "exit_date": "2024-12-27",
+              "exit_price": 100900.0,
+              "outcome": "timeout",
+              "return_pct": -3.63,
+              "hold_days": 180
+            },
+            {
+              "entry_date": "2026-03-04",
+              "entry_price": 156700.0,
+              "entry_dd_pct": -26.26,
+              "entry_vol20": 85.54,
+              "exit_date": "2026-06-26",
+              "exit_price": 133195.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 78
+            }
+          ]
+        },
+        "25": {
+          "threshold_pct": -25,
+          "win_rate": 25.0,
+          "win_rate_shrunk": 33.3,
+          "n_events": 4,
+          "wins": 1,
+          "losses": 3,
+          "timeouts": 0,
+          "tp_hits": 1,
+          "sl_hits": 3,
+          "avg_return_pct": -3.8,
+          "avg_win_pct": 30.0,
+          "avg_loss_pct": -15.0,
+          "median_hold_days": 68.0,
+          "ev_pct": 0.0,
+          "low_sample": false,
+          "open_now": 0,
+          "rule": "−25% 진입 · +30%/−15% · 최대180일",
+          "window": "5y",
+          "sample_note": "5년 4회 중 1승 3패 (실측 25.0% → 보정 33.3%)",
+          "trades": [
+            {
+              "entry_date": "2023-01-04",
+              "entry_price": 62000.0,
+              "entry_dd_pct": -28.98,
+              "entry_vol20": 33.36,
+              "exit_date": "2023-03-31",
+              "exit_price": 80600.0,
+              "outcome": "tp",
+              "return_pct": 30.0,
+              "hold_days": 59
+            },
+            {
+              "entry_date": "2024-08-05",
+              "entry_price": 96300.0,
+              "entry_dd_pct": -28.67,
+              "entry_vol20": 43.87,
+              "exit_date": "2025-04-11",
+              "exit_price": 81855.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 164
+            },
+            {
+              "entry_date": "2026-03-04",
+              "entry_price": 156700.0,
+              "entry_dd_pct": -26.26,
+              "entry_vol20": 85.54,
+              "exit_date": "2026-06-26",
+              "exit_price": 133195.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 78
+            },
+            {
+              "entry_date": "2026-07-07",
+              "entry_price": 153700.0,
+              "entry_dd_pct": -27.67,
+              "entry_vol20": 61.58,
+              "exit_date": "2026-07-24",
+              "exit_price": 130645.0,
+              "outcome": "sl",
+              "return_pct": -15.0,
+              "hold_days": 12
+            }
+          ]
+        }
+      },
+      "current_dd_pct": -47.5,
+      "current_vol20": 37.0,
+      "prob_est": 91.4
+    }
+  },
+  "ai_news": {
+    "AAPL": {
+      "ai_mode": "rule-based",
+      "label": "review",
+      "confidence": "low",
+      "summary": "최근 기사 5건에서 구조적·일시적 키워드 미감지 — \"Apple reclaims title as most valuable company, re-approaches $5T\" (Yahoo Finance Video, 2026-12-24)",
+      "lines": {
+        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
+      },
+      "headlines": [
+        {
+          "title": "Apple reclaims title as most valuable company, re-approaches $5T",
+          "publisher": "Yahoo Finance Video",
+          "date": "2026-12-24",
+          "url": "https://finance.yahoo.com/video/apple-reclaims-title-as-most-valuable-company-re-approaches-5t-182443138.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Prediction: A $12,000 Investment in Apple Now Will Be Worth This Much by the End of 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-24",
+          "url": "https://www.fool.com/investing/2026/12/24/prediction-a-usd12-000-investment-in-apple-now-will-be-worth-this-much-by-the-end-of-2027/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Apple's New Way to Pay for an iPhone Could Keep Upgrades Coming in 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-24",
+          "url": "https://www.fool.com/investing/2026/12/24/apple-s-new-way-to-pay-for-an-iphone-could-keep-upgrades-coming-in-2027/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Not Nvidia. Not Broadcom. This Stock Gets Paid Either Way in the AI Chip War.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-24",
+          "url": "https://www.fool.com/investing/2026/12/24/not-nvidia-not-broadcom-this-stock-gets-paid-either-way-in-the-ai-chip-war/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "What Does Apple (AAPL) Regaining The Top Spot Mean For Its $6 Trillion Path?",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-24",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/does-apple-aapl-regaining-top-211023150.html",
+          "tag": "neutral",
+          "matched": []
+        }
+      ],
+      "counts": {
+        "structural": 0,
+        "temporary": 0,
+        "neutral": 5
+      },
+      "as_of": "2026-12-25T17:29:37+09:00",
+      "headline_count": 5
+    },
+    "GOOGL": {
+      "ai_mode": "rule-based",
+      "label": "review",
+      "confidence": "low",
+      "summary": "최근 기사 5건에서 구조적·일시적 키워드 미감지 — \"Google Stock Always Bounced Back After a Red Year. Can It in 2027?\" (BeInCrypto, 2026-12-25)",
+      "lines": {
+        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
+      },
+      "headlines": [
+        {
+          "title": "Google Stock Always Bounced Back After a Red Year. Can It in 2027?",
+          "publisher": "BeInCrypto",
+          "date": "2026-12-25",
+          "url": "https://beincrypto.com/google-stock-red-year-rebound-2027/?utm_source=yahoo&utm_medium=syndication",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Why Alphabet Ranked Seventh Despite English Capital’s $12.1 Million Stake",
+          "publisher": "Insider Monkey",
+          "date": "2026-12-25",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/why-alphabet-ranked-seventh-despite-034317922.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Stock Market Today, Dec. 24: Anthropic Stock Hits Record High, Putting Its $2 Trillion Valuation in Focus",
+          "publisher": "Motley Fool",
+          "date": "2026-12-24",
+          "url": "https://www.fool.com/coverage/stock-market-today/2026/12/24/stock-market-today-dec-24-anthropic-stock-hits-record-high-putting-its-usd2-trillion-valuation-in-focus/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Big Tech Is Dragging the Market Lower. Here's Why That Matters for Your ETF Portfolio.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-24",
+          "url": "https://www.fool.com/investing/2026/12/24/big-tech-is-dragging-the-market-lower-heres-why-that-matters-for-your-etf-portfolio/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Alphabet (GOOGL) Outpaces Stock Market Gains: What You Should Know",
+          "publisher": "Zacks",
+          "date": "2026-12-24",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/alphabet-googl-outpaces-stock-market-214505983.html",
+          "tag": "neutral",
+          "matched": []
+        }
+      ],
+      "counts": {
+        "structural": 0,
+        "temporary": 0,
+        "neutral": 5
+      },
+      "as_of": "2026-12-25T17:29:37+09:00",
+      "headline_count": 5
+    },
+    "QQQ": {
+      "ai_mode": "rule-based",
+      "label": "review",
+      "confidence": "low",
+      "summary": "최근 기사 5건에서 구조적·일시적 키워드 미감지 — \"Exchange-Traded Funds Higher as US Equities Rise Ahead of Holiday Weekend\" (MT Newswires, 2026-12-24)",
+      "lines": {
+        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
+      },
+      "headlines": [
+        {
+          "title": "Exchange-Traded Funds Higher as US Equities Rise Ahead of Holiday Weekend",
+          "publisher": "MT Newswires",
+          "date": "2026-12-24",
+          "url": "https://finance.yahoo.com/markets/articles/exchange-traded-funds-higher-us-171208951.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Can You Retire On The Nasdaq-100 Fund QQQ Alone?",
+          "publisher": "Trefis",
+          "date": "2026-12-24",
+          "url": "https://www.trefis.com/stock/qqq/articles/638384/can-you-retire-on-the-nasdaq-100-fund-qqq-alone/2026-12-24",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Cliff Cornell and the Truth About Zoomer Wealth",
+          "publisher": "etf.com",
+          "date": "2026-12-24",
+          "url": "https://www.etf.com/sections/advisor-center/cliff-cornell-and-truth-about-zoomer-wealth?utm_source=yahoo-finance&utm_medium=rss&utm_campaign=yahoo-finance-rss",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Nasdaq Composite Today: Trade Truce Spurs Tech Before the Opening Bell",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-24",
+          "url": "https://247wallst.com/investing/2026/12/24/nasdaq-composite-today-trade-truce-spurs-tech-before-the-opening-bell/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Stock Market Today: A Holiday-Shortened Day Starts the ‘Santa Claus Rally’ Period",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-24",
+          "url": "https://247wallst.com/investing/2026/12/24/stock-market-today-a-holiday-shortened-day-starts-the-santa-claus-rally-period/",
+          "tag": "neutral",
+          "matched": []
+        }
+      ],
+      "counts": {
+        "structural": 0,
+        "temporary": 0,
+        "neutral": 5
+      },
+      "as_of": "2026-12-25T17:29:37+09:00",
+      "headline_count": 5
+    },
+    "IVV": {
+      "ai_mode": "rule-based",
+      "label": "review",
+      "confidence": "low",
+      "summary": "최근 기사 5건에서 구조적·일시적 키워드 미감지 — \"Exchange-Traded Funds Higher as US Equities Rise Ahead of Holiday Weekend\" (MT Newswires, 2026-12-24)",
+      "lines": {
+        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
+      },
+      "headlines": [
+        {
+          "title": "Exchange-Traded Funds Higher as US Equities Rise Ahead of Holiday Weekend",
+          "publisher": "MT Newswires",
+          "date": "2026-12-24",
+          "url": "https://finance.yahoo.com/markets/articles/exchange-traded-funds-higher-us-171208951.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Trump Says the Fed’s Rate Hikes Are a Bigger Problem Than China",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-24",
+          "url": "https://247wallst.com/investing/2026/12/24/trump-says-the-feds-rate-hikes-are-a-bigger-problem-than-china/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Exchange-Traded Funds Higher as US Equities Rise After Midday",
+          "publisher": "MT Newswires",
+          "date": "2026-12-23",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/exchange-traded-funds-higher-us-181130720.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "ETF League Tables: iShares on Top",
+          "publisher": "etf.com",
+          "date": "2026-12-22",
+          "url": "https://www.etf.com/sections/etf-league-tables/etf-league-tables-ishares-top?utm_source=yahoo-finance&utm_medium=rss&utm_campaign=yahoo-finance-rss",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "The Firm Behind American Funds Runs a $38 Billion Dividend ETF. It Has Beaten the S&P 500 Since Its 2022 Launch.",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-22",
+          "url": "https://247wallst.com/investing/etf/2026/12/22/the-firm-behind-american-funds-runs-a-38-billion-dividend-etf-it-has-beaten-the-sp-500-since-its-2022-launch/",
+          "tag": "neutral",
+          "matched": []
+        }
+      ],
+      "counts": {
+        "structural": 0,
+        "temporary": 0,
+        "neutral": 5
+      },
+      "as_of": "2026-12-25T17:29:37+09:00",
+      "headline_count": 5
+    },
+    "SCHD": {
+      "ai_mode": "rule-based",
+      "label": "review",
+      "confidence": "low",
+      "summary": "최근 기사 5건에서 구조적·일시적 키워드 미감지 — \"Treasuries Pay 5% and SCHD Yields 2.98%. Why Own the Dividend ETF?\" (Motley Fool, 2026-12-25)",
+      "lines": {
+        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
+      },
+      "headlines": [
+        {
+          "title": "Treasuries Pay 5% and SCHD Yields 2.98%. Why Own the Dividend ETF?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-25",
+          "url": "https://www.fool.com/investing/2026/12/24/treasuries-pay-5-and-schd-yields-2-98-why-own-the-dividend-etf/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "A Married Couple Over 65 With Average Social Security Checks Can Add About $9,700 a Month in Qualified Dividends in 2027 and Owe $0 in Federal Tax",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-24",
+          "url": "https://247wallst.com/personal-finance/2026/12/24/a-married-couple-over-65-with-average-social-security-checks-can-add-about-9700-a-month-in-qualified-dividends-in-2027-and-owe-0-in-federal-tax/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "$600,000 Split Evenly Across SCHD, JEPQ and O at the End of 2022 Has Paid Out About $183,000. It’s Still Worth About $726,000",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-23",
+          "url": "https://247wallst.com/personal-finance/2026/12/23/600000-split-evenly-across-schd-jepq-and-o-at-the-end-of-2022-has-paid-out-about-183000-its-still-worth-about-726000/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "That 10% Distribution Might Be Partly Your Own Money Coming Back. What a $400,000 Income Portfolio Should Look Like Instead",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-22",
+          "url": "https://247wallst.com/personal-finance/2026/12/22/that-10-distribution-might-be-partly-your-own-money-coming-back-what-a-400000-income-portfolio-should-look-like-instead/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "A Retiree With $500,000 in This Little-Known Monthly Dividend ETF Would Collect About $2,100 a Month",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-22",
+          "url": "https://247wallst.com/investing/etf/2026/12/22/a-retiree-with-500000-in-this-little-known-monthly-dividend-etf-would-collect-about-2100-a-month/",
+          "tag": "neutral",
+          "matched": []
+        }
+      ],
+      "counts": {
+        "structural": 0,
+        "temporary": 0,
+        "neutral": 5
+      },
+      "as_of": "2026-12-25T17:29:37+09:00",
+      "headline_count": 5
+    },
+    "005380": {
+      "ai_mode": "rule-based",
+      "label": "review",
+      "confidence": "low",
+      "summary": "최근 기사 5건에서 구조적·일시적 키워드 미감지 — \"Toyota vs Hyundai: valuation verdict for global auto stocks\" (Investing.com, 2026-12-24)",
+      "lines": {
+        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
+      },
+      "headlines": [
+        {
+          "title": "Toyota vs Hyundai: valuation verdict for global auto stocks",
+          "publisher": "Investing.com",
+          "date": "2026-12-24",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/toyota-vs-hyundai-valuation-verdict-183954609.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Hyundai Motor Stock And 2 Korean Manufacturers With An Edge From EU Local Production",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-23",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/hyundai-motor-stock-2-korean-160900493.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "KB Securities Sets an 800,000 Won Target as Hyundai Stock Soars 15% on Atlas",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-21",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/kb-securities-sets-800-000-192629642.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Goldman Sachs Sees 20% Profit Rise for Global Auto Stocks in 2027",
+          "publisher": "Investing.com",
+          "date": "2026-12-21",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-sees-20-profit-155401533.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Hyundai Motor North America CEO appointed head of global sales",
+          "publisher": "Wards Auto",
+          "date": "2026-12-18",
+          "url": "https://www.wardsauto.com/news/hyundai-motor-north-america-ceo-appointed-head-of-global-sales/886247/",
+          "tag": "neutral",
+          "matched": []
+        }
+      ],
+      "counts": {
+        "structural": 0,
+        "temporary": 0,
+        "neutral": 5
+      },
+      "as_of": "2026-12-25T17:29:38+09:00",
+      "headline_count": 5
+    },
+    "000270": {
+      "ai_mode": "rule-based",
+      "label": "review",
+      "confidence": "low",
+      "summary": "최근 기사 5건에서 구조적·일시적 키워드 미감지 — \"KB Securities Sets an 800,000 Won Target as Hyundai Stock Soars 15% on Atlas\" (GuruFocus.com, 2026-12-21)",
+      "lines": {
+        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
+      },
+      "headlines": [
+        {
+          "title": "KB Securities Sets an 800,000 Won Target as Hyundai Stock Soars 15% on Atlas",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-21",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/kb-securities-sets-800-000-192629642.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Hyundai breaks ground on new R&D centre in India",
+          "publisher": "Just Auto",
+          "date": "2026-12-10",
+          "url": "https://www.just-auto.com/news/hyundai-breaks-ground-on-new-rd-centre-in-india/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Hyundai, Kia report mixed US performance in November",
+          "publisher": "Just Auto",
+          "date": "2026-12-04",
+          "url": "https://www.just-auto.com/news/hyundai-kia-report-mixed-us-performance-in-november/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Factorial Energy partners with unnamed “top ten” automaker",
+          "publisher": "Just Auto",
+          "date": "2026-12-03",
+          "url": "https://www.just-auto.com/news/factorial-energy-partners-top-ten-automaker/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Subaru, BMW top Consumer Reports' auto brands again; Tesla notches best-ever finish",
+          "publisher": "Yahoo Finance",
+          "date": "2026-12-03",
+          "url": "https://finance.yahoo.com/markets/stocks/article/subaru-bmw-top-consumer-reports-auto-brands-again-tesla-notches-best-ever-finish-150000734.html",
+          "tag": "neutral",
+          "matched": []
+        }
+      ],
+      "counts": {
+        "structural": 0,
+        "temporary": 0,
+        "neutral": 5
+      },
+      "as_of": "2026-12-25T17:29:38+09:00",
+      "headline_count": 5
     }
   }
 }

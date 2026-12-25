@@ -77,6 +77,23 @@
     </div>
   </section>
 
+  <!-- ───────────────────────── AI FOCUS · 오늘의 AI 신호 ───────────────────────── -->
+  <section class="ai-focus" id="aiFocus" aria-label="오늘의 AI 신호">
+    <div class="ai-focus-main">
+      <div class="af-lead">
+        <span class="af-eyebrow">오늘의 AI 신호</span>
+        <span class="af-ticker num" id="aiFocusTicker">—</span>
+        <span class="af-dd num" id="aiFocusDD">—</span>
+        <span class="af-zone depth-tag" id="aiFocusZone">—</span>
+      </div>
+      <div class="af-meta" id="aiFocusMeta"></div>
+    </div>
+    <div class="ai-focus-side">
+      <div class="af-engine" id="aiEngineBadges"></div>
+      <button type="button" class="btn btn-primary btn-sm af-go" id="aiFocusGo">바로 분석 ↓</button>
+    </div>
+  </section>
+
   <!-- ───────────────────────── MODULE 1 · 급락 레이더 & 계산기 ───────────────────────── -->
   <section class="tab-panel" id="panel-dip" aria-label="우량주 급락 레이더와 30/30/40 분할 계산기">
     <div class="dip-layout">
@@ -126,6 +143,11 @@
               <span class="s">Full Kelly <b class="num" id="kellyFull">32.50%</b> × <b class="num" id="kellyMult">0.5</b></span>
             </div>
           </div>
+          <div class="kelly-ev-row">
+            <span class="ev-pill" id="kellyEv">기댓값 —</span>
+            <span class="kelly-src"><span class="ks-q">어디서 온 승률인가요?</span> <b id="kellySource">수동 입력</b></span>
+          </div>
+          <div class="kelly-alloc" id="kellyAlloc" aria-label="30/30/40 분할 배분 막대"></div>
           <div class="kelly-split" id="kellySplit"></div>
           <div class="kelly-warn" id="kellyWarn" hidden></div>
           <p class="hint">b = 이익% ÷ 손실% · Full Kelly f = p − (1−p) ÷ b · 적용 비중 = max(0, f) × 배수. <b>하프 켈리(0.5×)</b>가 기본이고, 자본이 커지면 <b>쿼터 켈리(0.25×)</b>로 전환합니다. 풀 켈리는 참고용입니다.</p>

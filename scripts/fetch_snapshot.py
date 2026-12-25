@@ -4,22 +4,43 @@
 Runs inside GitHub Actions (see .github/workflows/update-snapshot.yml) and writes
 ``snapshot.json`` next to the repository root for the static page to auto-load.
 
+What it produces
+----------------
+1. ``values`` / ``watchlist`` / ``crisis_score`` — the original crisis radar + watchlist
+   closes & 52-week highs (1y daily history, per-field fallback to previous snapshot).
+2. ``ai_backtest`` — REAL 5-year event-driven mean-reversion backtest per watch ticker
+   (no guessed stats): entry when drawdown from the trailing 252-day high first crosses
+   −15% / −20% / −25%, exit at take-profit +30% vs stop-loss −15% (if both hit on the
+   same day, counted as a stop-loss — conservative) or a 180-trading-day time stop.
+   Win rates are Laplace-smoothed ``(wins+1)/(n+2)`` so tiny samples stay honest, and
+   ``low_sample`` flags n < 3.
+3. ``ai_backtest_model`` — small pure-Python L2-regularised logistic helper (pooled
+   across tickers, features: entry drawdown & 20-day volatility) — a transparency aid,
+   never a guarantee.
+4. ``ai_news`` — up to 5 recent headlines per ticker (yfinance ``.news`` with Google
+   News RSS fallback via stdlib) + a rule-based sentiment/event classifier and a
+   3-line filter DRAFT (always labelled as a preliminary, article-based guess).
+   If ``GEMINI_API_KEY`` is set the draft is optionally refined via Gemini REST API;
+   any error falls back cleanly to the rule-based draft.
+
 Design rules
 ------------
-* Yahoo Finance via ``yfinance`` for every ticker (timeout + retries).
-* Per-field graceful fallback: if one ticker/fetch fails, the previous valid value
-  from the existing ``snapshot.json`` is kept and that field is marked
-  ``"stale_kept"`` in ``field_status`` (never write NaN / null over a good value).
-* USD/KRW falls back to Frankfurter (ECB reference rate) when ``KRW=X`` fails.
-* No personal data anywhere — only public market numbers and source labels.
+* No personal data anywhere — only public market numbers, public headlines, source labels.
+* Per-field graceful fallback: a failed ticker keeps the previous valid snapshot value.
+* Never write NaN / Infinity (json allow_nan=False).
 """
 from __future__ import annotations
 
 import json
 import math
+import os
+import re
+import statistics
 import sys
 import time
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -52,6 +73,17 @@ WATCH_TICKERS = {
 }
 KRW_CODES = {"005380", "000270"}
 
+# News search seeds (fallback Google News RSS queries)
+NEWS_QUERY = {
+    "AAPL": ("en-US", "US", "US:en", "Apple stock"),
+    "GOOGL": ("en-US", "US", "US:en", "Alphabet Google stock"),
+    "QQQ": ("en-US", "US", "US:en", "Invesco QQQ ETF"),
+    "IVV": ("en-US", "US", "US:en", "iShares Core S&P 500 ETF"),
+    "SCHD": ("en-US", "US", "US:en", "Schwab US Dividend Equity ETF"),
+    "005380": ("ko", "KR", "KR:ko", "현대차 주식"),
+    "000270": ("ko", "KR", "KR:ko", "기아 주식"),
+}
+
 FRANKFURTER_URL = "https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW"
 
 # Sanity bounds — obviously broken quotes are treated as a failed fetch.
@@ -66,13 +98,25 @@ BOUNDS = {
 
 RETRIES = 3
 
+# Backtest rule constants (match the UI copy)
+ENTRY_THRESHOLDS = (15, 20, 25)      # % drawdown buckets
+TAKE_PROFIT_PCT = 30.0               # +30%
+STOP_LOSS_PCT = -15.0                # −15%
+MAX_HOLD_DAYS = 180                  # trading days
+HIGH_LOOKBACK = 252                  # 52-week trailing high window
+RTOL = 1e-9
+
 
 def log(msg: str) -> None:
     print(msg, flush=True)
 
 
+def finite(x: Any) -> bool:
+    return isinstance(x, (int, float)) and math.isfinite(x)
+
+
 def round_or_none(x: Optional[float], ndigits: int) -> Optional[float]:
-    if x is None or not isinstance(x, (int, float)) or not math.isfinite(x):
+    if x is None or not finite(x):
         return None
     return round(float(x), ndigits)
 
@@ -84,15 +128,15 @@ def in_bounds(key: str, value: Optional[float]) -> bool:
     return lo <= value <= hi
 
 
-def fetch_history(symbol: str):
-    """Return a 1y daily OHLCV DataFrame for *symbol*, with retries/backoff."""
+def fetch_history(symbol: str, period: str = "1y"):
+    """Return a daily OHLCV DataFrame for *symbol*, with retries/backoff."""
     import yfinance as yf  # imported lazily so --help/typos fail fast without it
 
     err: Optional[str] = None
     for attempt in range(1, RETRIES + 1):
         try:
             df = yf.Ticker(symbol).history(
-                period="1y", interval="1d", auto_adjust=False,
+                period=period, interval="1d", auto_adjust=False,
                 keepna=False, timeout=20,
             )
             if df is not None and len(df) and "Close" in df.columns:
@@ -210,6 +254,587 @@ def compute_score(values: dict) -> dict:
     return {"total": total, "stage": stage, "subs": subs}
 
 
+# ══════════════════════════════════════════════════════════════════════════
+# AI MODULE ① — real 5-year event-driven mean-reversion backtest
+# ══════════════════════════════════════════════════════════════════════════
+
+def _clean_series(df):
+    """Extract aligned (date, high, low, close) lists, filling missing H/L with close."""
+    closes = df["Close"].astype(float)
+    highs = df["High"].astype(float) if "High" in df.columns else closes.copy()
+    lows = df["Low"].astype(float) if "Low" in df.columns else closes.copy()
+    highs = highs.where(highs.notna() & (highs > 0), closes)
+    lows = lows.where(lows.notna() & (lows > 0), closes)
+    out = []
+    for i in range(len(df)):
+        c = closes.iloc[i]
+        h = highs.iloc[i]
+        l = lows.iloc[i]
+        if not (finite(c) and finite(h) and finite(l)) or c <= 0:
+            continue
+        out.append((df.index[i], float(h), float(l), float(c)))
+    return out
+
+
+def _rolling_high(highs: list[float], window: int = HIGH_LOOKBACK) -> list[Optional[float]]:
+    """Trailing max of High over the last `window` sessions (including today)."""
+    res: list[Optional[float]] = []
+    for i in range(len(highs)):
+        if i + 1 < window:
+            res.append(None)
+            continue
+        res.append(max(highs[i - window + 1:i + 1]))
+    return res
+
+
+def _vol20(closes: list[float], i: int) -> Optional[float]:
+    """Annualised 20-day close-to-close volatility (%) known at close of day i."""
+    if i < 20:
+        return None
+    rets = []
+    for k in range(i - 19, i + 1):
+        if closes[k - 1] > 0:
+            rets.append(closes[k] / closes[k - 1] - 1.0)
+    if len(rets) < 10:
+        return None
+    try:
+        sd = statistics.pstdev(rets)
+    except Exception:
+        return None
+    return sd * math.sqrt(252) * 100.0
+
+
+def backtest_ticker(series: list[tuple], threshold_pct: int) -> dict:
+    """Non-overlapping event-driven mean-reversion backtest for one ticker/bucket.
+
+    Rule
+    ----
+    * Entry: at the close when drawdown from the trailing 252-session High *first*
+      crosses ``-threshold_pct`` (re-armed only after drawdown recovers above it).
+    * Exit (checked from the next session): stop-loss if daily Low <= entry×0.85,
+      take-profit if daily High >= entry×1.30 (if BOTH hit the same day, stop-loss
+      wins — conservative), else time stop after 180 trading days at the close.
+    """
+    highs = [s[1] for s in series]
+    lows = [s[2] for s in series]
+    closes = [s[3] for s in series]
+    dates = [s[0] for s in series]
+    roll_hi = _rolling_high(highs, HIGH_LOOKBACK)
+
+    thr = -float(threshold_pct) / 100.0
+    tp_mult = 1.0 + TAKE_PROFIT_PCT / 100.0
+    sl_mult = 1.0 + STOP_LOSS_PCT / 100.0
+
+    armed = True
+    in_pos = False
+    entry_idx = 0
+    entry_px = 0.0
+    entry_dd = None
+    entry_vol = None
+    open_count = 0
+    trades = []
+
+    n = len(series)
+    for i in range(n):
+        hi = roll_hi[i]
+        dd = (closes[i] / hi - 1.0) if hi else None
+
+        if in_pos:
+            low = lows[i]
+            high = highs[i]
+            hold = i - entry_idx
+            r = None
+            outcome = None
+            if hold >= 1:
+                if low <= entry_px * sl_mult * (1 + RTOL):
+                    r, outcome = STOP_LOSS_PCT, "sl"
+                elif high >= entry_px * tp_mult * (1 - RTOL):
+                    r, outcome = TAKE_PROFIT_PCT, "tp"
+                elif hold >= MAX_HOLD_DAYS:
+                    r = (closes[i] / entry_px - 1.0) * 100.0
+                    outcome = "timeout"
+            if outcome:
+                trades.append({
+                    "entry_date": dates[entry_idx].strftime("%Y-%m-%d"),
+                    "entry_price": round(entry_px, 4),
+                    "entry_dd_pct": round(entry_dd, 2) if entry_dd is not None else None,
+                    "entry_vol20": round(entry_vol, 2) if entry_vol is not None else None,
+                    "exit_date": dates[i].strftime("%Y-%m-%d"),
+                    "exit_price": round(closes[i], 4) if outcome == "timeout" else round(
+                        entry_px * (sl_mult if outcome == "sl" else tp_mult), 4),
+                    "outcome": outcome,
+                    "return_pct": round(r, 2),
+                    "hold_days": hold,
+                })
+                in_pos = False
+                # stays disarmed until drawdown recovers above the threshold
+                armed = False
+
+        if not in_pos and dd is not None:
+            if dd > thr:
+                armed = True
+            elif armed and dd <= thr:
+                in_pos = True
+                entry_idx = i
+                entry_px = closes[i]
+                entry_dd = dd * 100.0
+                entry_vol = _vol20(closes, i)
+                armed = False
+
+    if in_pos:
+        open_count = 1
+
+    return _summarize_trades(trades, threshold_pct, open_count)
+
+
+def _summarize_trades(trades: list[dict], threshold_pct: int, open_count: int = 0) -> dict:
+    n = len(trades)
+    wins = sum(1 for t in trades if t["return_pct"] > 0)
+    losses = n - wins
+    tp_hits = sum(1 for t in trades if t["outcome"] == "tp")
+    sl_hits = sum(1 for t in trades if t["outcome"] == "sl")
+    timeouts = sum(1 for t in trades if t["outcome"] == "timeout")
+    wins_list = [t["return_pct"] for t in trades if t["return_pct"] > 0]
+    losses_list = [t["return_pct"] for t in trades if t["return_pct"] <= 0]
+    returns = [t["return_pct"] for t in trades]
+    holds = [t["hold_days"] for t in trades]
+
+    raw = (wins / n * 100.0) if n else None
+    shrunk = (wins + 1.0) / (n + 2.0) * 100.0     # Laplace prior 50%, weight 2
+    avg_ret = (sum(returns) / n) if n else None
+    med_hold = statistics.median(holds) if holds else None
+    # EV on the stated rule (+30% / −15%) with the smoothed win probability
+    ev = round(shrunk / 100.0 * TAKE_PROFIT_PCT + (1.0 - shrunk / 100.0) * STOP_LOSS_PCT, 2)
+    if ev == 0:
+        ev = 0.0
+
+    if n == 0:
+        note = f"5년 0회 — 표본 없음 (보정 50% 가정)"
+    else:
+        note = (f"5년 {n}회 중 {wins}승 {losses}패 "
+                f"(실측 {raw:.1f}% → 보정 {shrunk:.1f}%)")
+
+    return {
+        "threshold_pct": -int(threshold_pct),
+        "win_rate": round_or_none(raw, 1),
+        "win_rate_shrunk": round(shrunk, 1),
+        "n_events": n,
+        "wins": wins,
+        "losses": losses,
+        "timeouts": timeouts,
+        "tp_hits": tp_hits,
+        "sl_hits": sl_hits,
+        "avg_return_pct": round_or_none(avg_ret, 1),
+        "avg_win_pct": round_or_none(sum(wins_list) / len(wins_list), 1) if wins_list else None,
+        "avg_loss_pct": round_or_none(sum(losses_list) / len(losses_list), 1) if losses_list else None,
+        "median_hold_days": round_or_none(med_hold, 0),
+        "ev_pct": ev,
+        "low_sample": n < 3,
+        "open_now": open_count,
+        "rule": f"−{int(threshold_pct)}% 진입 · +{int(TAKE_PROFIT_PCT)}%/−{abs(int(STOP_LOSS_PCT))}% · 최대{MAX_HOLD_DAYS}일",
+        "window": "5y",
+        "sample_note": note,
+        "trades": trades,
+    }
+
+
+def _sigmoid(z: float) -> float:
+    if z >= 0:
+        ez = math.exp(-z)
+        return 1.0 / (1.0 + ez)
+    ez = math.exp(z)
+    return ez / (1.0 + ez)
+
+
+def _logistic_fit(X: list[list[float]], y: list[int], l2: float = 1.0,
+                  lr: float = 0.15, iters: int = 800) -> Optional[dict]:
+    """Tiny pure-Python L2-regularised logistic regression via gradient descent."""
+    n = len(X)
+    if n < 8:
+        return None
+    d = len(X[0])
+    # standardise features
+    means = [sum(row[j] for row in X) / n for j in range(d)]
+    stds = []
+    for j in range(d):
+        var = sum((row[j] - means[j]) ** 2 for row in X) / n
+        stds.append(math.sqrt(var) if var > 1e-12 else 1.0)
+    Z = [[(row[j] - means[j]) / stds[j] for j in range(d)] for row in X]
+
+    w = [0.0] * d
+    b = 0.0
+    prev_loss = None
+    converged = False
+    for it in range(iters):
+        gw = [0.0] * d
+        gb = 0.0
+        loss = 0.0
+        for row, yi in zip(Z, y):
+            z = b + sum(w[j] * row[j] for j in range(d))
+            p = _sigmoid(z)
+            p = min(max(p, 1e-9), 1 - 1e-9)
+            loss += -(yi * math.log(p) + (1 - yi) * math.log(1 - p))
+            err = p - yi
+            gb += err
+            for j in range(d):
+                gw[j] += err * row[j]
+        loss = loss / n + 0.5 * l2 / n * sum(v * v for v in w)
+        gb /= n
+        for j in range(d):
+            gw[j] = gw[j] / n + l2 / n * w[j]
+        b -= lr * gb
+        for j in range(d):
+            w[j] -= lr * gw[j]
+        if prev_loss is not None and abs(prev_loss - loss) < 1e-9:
+            converged = True
+            break
+        prev_loss = loss
+
+    # in-sample accuracy (honest label in output)
+    correct = 0
+    for row, yi in zip(Z, y):
+        p = _sigmoid(b + sum(w[j] * row[j] for j in range(d)))
+        correct += int((p >= 0.5) == bool(yi))
+    return {
+        "w": [round(v, 4) for v in w],
+        "b": round(b, 4),
+        "means": [round(v, 4) for v in means],
+        "stds": [round(v, 4) for v in stds],
+        "n_samples": n,
+        "base_rate_pct": round(sum(y) / n * 100.0, 1),
+        "in_sample_accuracy_pct": round(correct / n * 100.0, 1),
+        "converged": converged,
+        "l2": l2,
+    }
+
+
+def _logistic_predict(model: dict, dd_pct: float, vol20_pct: float) -> Optional[float]:
+    try:
+        w = model["w"]
+        z = model["b"]
+        for j, val in enumerate((dd_pct, vol20_pct)):
+            z += w[j] * (val - model["means"][j]) / model["stds"][j]
+        return round(_sigmoid(z) * 100.0, 1)
+    except Exception:
+        return None
+
+
+def build_backtest(df, current_dd_pct: Optional[float]) -> tuple[Optional[dict], list[dict]]:
+    """Compute tier backtests for one ticker. Returns (default-level dict, pooled rows)."""
+    series = _clean_series(df)
+    if len(series) < HIGH_LOOKBACK + 10:
+        return None, []
+
+    tiers: dict[str, dict] = {}
+    pooled: list[dict] = []
+    for t in ENTRY_THRESHOLDS:
+        tiers[str(t)] = backtest_ticker(series, t)
+        for tr in tiers[str(t)]["trades"]:
+            pooled.append({"y": 1 if tr["return_pct"] > 0 else 0,
+                           "dd": tr["entry_dd_pct"], "vol": tr["entry_vol20"]})
+
+    # default bucket = deepest threshold the current drawdown has crossed, else −15%
+    dd = current_dd_pct if current_dd_pct is not None else -15.0
+    default_t = 15
+    for t in ENTRY_THRESHOLDS:
+        if dd <= -t:
+            default_t = t
+    base = dict(tiers[str(default_t)])
+    base["default_threshold_pct"] = -int(default_t)
+    base["tiers"] = tiers
+
+    # current 20-day vol for the probability helper
+    closes = [s[3] for s in series]
+    vol_now = _vol20(closes, len(closes) - 1)
+    base["current_dd_pct"] = round(dd, 1)
+    base["current_vol20"] = round(vol_now, 1) if vol_now is not None else None
+    return base, pooled
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# AI MODULE ② — news collector + rule-based 3-line filter draft
+# ══════════════════════════════════════════════════════════════════════════
+
+STRUCTURAL_KW = [
+    "bankruptcy", "chapter 11", "chapter 7", "insolvency", "delisting", "delist",
+    "accounting fraud", "accounting scandal", "restatement", "falsified",
+    "dividend cut", "cuts dividend", "cut its dividend", "suspend dividend", "dividend suspended",
+    "demand collapse", "structural decline", "secular decline", "obsolete",
+    "market share loss", "losing market share", "share loss", "going concern",
+    "defaults on debt", "debt default", "파산", "상장폐지", "분식회계", "회계부정", "횡령",
+    "배당 중단", "배당 삭감", "배당 축소", "구조적", "수요 붕괴", "경쟁력 상실",
+    "시장점유율 하락", "존속 능력", "법정관리", "부도",
+]
+TEMPORARY_KW = [
+    "lawsuit", "sued", "fine", "fined", "penalty", "recall", "recalls",
+    "guidance cut", "cuts guidance", "guidance miss", "misses estimates", "missed estimates",
+    "earnings miss", "consensus miss", "tariff", "tariffs", "trade war", "strike", "walkout",
+    "fx headwind", "currency headwind", "foreign exchange", "one-time", "one off",
+    "impairment", "write-down", "writedown", "restructuring", "layoffs", "job cuts",
+    "delay", "delayed", "shortage", "supply chain", "probe", "investigation", "antitrust",
+    "regulator", "regulators", "cyberattack", "breach", "hack", "weather",
+    "소송", "벌금", "과징금", "리콜", "실적 부진", "어닝 쇼크", "가이던스 하향",
+    "관세", "파업", "환율", "일회성", "일시적", "구조조정", "감원", "지연",
+    "공급망", "조사", "규제", "화재", "자연재해", "리콜",
+]
+_STRUCT_RE = re.compile("|".join(re.escape(k) for k in STRUCTURAL_KW), re.IGNORECASE)
+_TEMP_RE = re.compile("|".join(re.escape(k) for k in TEMPORARY_KW), re.IGNORECASE)
+
+
+def classify_headline(text: str) -> tuple[str, list[str]]:
+    """Rule-based tag: structural > temporary > neutral. Returns (tag, matched keywords)."""
+    s = _STRUCT_RE.findall(text or "")
+    t = _TEMP_RE.findall(text or "")
+    matched: list[str] = []
+    seen = set()
+    for m in s + t:
+        k = m.lower()
+        if k not in seen:
+            seen.add(k)
+            matched.append(k)
+    if s:
+        return "structural", matched
+    if t:
+        return "temporary", matched
+    return "neutral", []
+
+
+def _parse_news_date(raw: Any) -> Optional[str]:
+    if raw is None:
+        return None
+    if isinstance(raw, (int, float)) and finite(raw):
+        try:
+            return datetime.fromtimestamp(float(raw), tz=timezone.utc).strftime("%Y-%m-%d")
+        except Exception:
+            return None
+    s = str(raw).strip()
+    if not s:
+        return None
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})", s)
+    if m:
+        return m.group(1)
+    try:
+        from email.utils import parsedate_to_datetime
+        dt = parsedate_to_datetime(s)
+        return dt.strftime("%Y-%m-%d")
+    except Exception:
+        return None
+
+
+def news_from_yfinance(symbol: str, limit: int = 5) -> list[dict]:
+    """Recent headlines from yfinance Ticker.news (handles both old & new shapes)."""
+    try:
+        import yfinance as yf
+        raw = yf.Ticker(symbol).news or []
+    except Exception as exc:
+        print(f"[warn] yfinance news {symbol}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return []
+    out = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        c = item.get("content") if isinstance(item.get("content"), dict) else {}
+        title = c.get("title") or item.get("title")
+        if not title:
+            continue
+        prov = c.get("provider") if isinstance(c.get("provider"), dict) else {}
+        publisher = prov.get("displayName") or item.get("publisher") or ""
+        url = ""
+        cu = c.get("canonicalUrl")
+        if isinstance(cu, dict):
+            url = cu.get("url") or ""
+        if not url and isinstance(c.get("clickThroughUrl"), dict):
+            url = c["clickThroughUrl"].get("url") or ""
+        if not url:
+            url = item.get("link") or ""
+        date = _parse_news_date(c.get("pubDate") or c.get("displayTime") or item.get("providerPublishTime"))
+        out.append({"title": str(title).strip(), "publisher": str(publisher).strip(),
+                    "date": date, "url": str(url).strip(), "source": "yfinance"})
+    out.sort(key=lambda x: x.get("date") or "", reverse=True)
+    return out[:limit]
+
+
+def news_from_google_rss(code: str, limit: int = 5) -> list[dict]:
+    """Fallback: Google News RSS (stdlib only, short timeout)."""
+    hl, gl, ceid, query = NEWS_QUERY.get(code, ("en-US", "US", "US:en", f"{code} stock"))
+    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+        {"q": query, "hl": hl, "gl": gl, "ceid": ceid})
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 HAN-RESEARCH/1.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = resp.read()
+        root = ET.fromstring(data)
+    except Exception as exc:
+        print(f"[warn] Google News RSS {code}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return []
+    out = []
+    for it in root.findall(".//item"):
+        title = (it.findtext("title") or "").strip()
+        link = (it.findtext("link") or "").strip()
+        if not title or not link:
+            continue
+        src = (it.findtext("source") or "").strip()
+        publisher = src
+        if publisher.startswith("http"):
+            try:
+                publisher = urllib.parse.urlparse(publisher).netloc.replace("www.", "") or "Google News"
+            except Exception:
+                publisher = "Google News"
+        # Google News titles end with " - Publisher"
+        if src and title.endswith(" - " + src):
+            title = title[: -len(" - " + src)].strip()
+        elif src and " - " in title:
+            tail = title.rsplit(" - ", 1)[1].strip()
+            if tail and len(tail) < 40 and ("http" not in tail):
+                title = title.rsplit(" - ", 1)[0].strip()
+        date = _parse_news_date(it.findtext("pubDate"))
+        out.append({"title": title, "publisher": publisher or "Google News",
+                    "date": date, "url": link, "source": "google-news-rss"})
+    out.sort(key=lambda x: x.get("date") or "", reverse=True)
+    return out[:limit]
+
+
+def _dedupe_headlines(items: list[dict], limit: int = 5) -> list[dict]:
+    seen = set()
+    out = []
+    for it in items:
+        key = re.sub(r"[^a-z0-9가-힣]", "", (it.get("title") or "").lower())[:60]
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(it)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def draft_from_headlines(code: str, headlines: list[dict]) -> dict:
+    """Rule-based 3-line filter draft. Never pretends to be a human verdict."""
+    tagged = []
+    counts = {"structural": 0, "temporary": 0, "neutral": 0}
+    for h in headlines:
+        text = (h.get("title") or "")
+        tag, matched = classify_headline(text)
+        counts[tag] += 1
+        tagged.append({"title": h["title"], "publisher": h.get("publisher") or "",
+                       "date": h.get("date"), "url": h.get("url") or "",
+                       "tag": tag, "matched": matched[:4]})
+
+    n = len(tagged)
+    if counts["structural"] >= 1:
+        label = "structural"
+        confidence = "medium" if (counts["structural"] >= 2 or counts["structural"] >= counts["temporary"]) else "low"
+    elif counts["temporary"] >= 1:
+        label = "temporary"
+        confidence = "medium" if counts["temporary"] >= 2 else "low"
+    else:
+        label = "review"
+        confidence = "low"
+
+    first_tagged = tagged[0] if tagged else None
+    if n == 0:
+        summary = "최근 기사를 찾지 못했습니다 — 뉴스 원문을 직접 확인하세요."
+    elif label == "structural":
+        hit = next((t for t in tagged if t["tag"] == "structural"), first_tagged)
+        kw = ", ".join(hit["matched"][:2]) if hit and hit["matched"] else "구조적 키워드"
+        summary = f"구조적 훼손 키워드({kw}) 감지 — \"{hit['title'][:80]}\" ({hit['publisher']}, {hit.get('date') or '날짜 미상'})"
+    elif label == "temporary":
+        hit = next((t for t in tagged if t["tag"] == "temporary"), first_tagged)
+        kw = ", ".join(hit["matched"][:2]) if hit and hit["matched"] else "일시적 키워드"
+        summary = f"일시적 이벤트 키워드({kw}) 감지 — \"{hit['title'][:80]}\" ({hit['publisher']}, {hit.get('date') or '날짜 미상'})"
+    else:
+        summary = f"최근 기사 {n}건에서 구조적·일시적 키워드 미감지 — \"{first_tagged['title'][:80]}\" ({first_tagged['publisher']}, {first_tagged.get('date') or '날짜 미상'})"
+
+    if label == "structural":
+        lines = {
+            "business_intact": "구조적 훼손 키워드 감지 — 본업 지속성 확인 필요 (기사 기반 예비 추정)",
+            "cause_temporary": "일시적 이벤트로 보기 어려운 키워드 — 원인·지속성 점검 (기사 기반 예비 추정)",
+            "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인",
+        }
+    elif label == "temporary":
+        lines = {
+            "business_intact": "기사상 구조적 훼손 키워드 없음 — 본업 지속 여부는 공시로 확인 (기사 기반 예비 추정)",
+            "cause_temporary": "일시적 이벤트 키워드 감지 — 해소 여부 추적 필요 (기사 기반 예비 추정)",
+            "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인",
+        }
+    else:
+        lines = {
+            "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
+            "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+            "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인",
+        }
+
+    return {
+        "ai_mode": "rule-based",
+        "label": label,
+        "confidence": confidence,
+        "summary": summary,
+        "lines": lines,
+        "headlines": tagged,
+        "counts": counts,
+    }
+
+
+def refine_with_gemini(code: str, draft: dict) -> Optional[dict]:
+    """Optional Gemini REST refinement. Returns refined draft or None on any error."""
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return None
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    heads = "\n".join(
+        f"- [{h['tag']}] {h['title']} ({h['publisher']}, {h.get('date') or '?'})"
+        for h in draft.get("headlines", [])[:5]
+    ) or "- (기사 없음)"
+    prompt = (
+        "너는 증권 뉴스 헤드라인을 분류하는 보조 도구다. 아래 종목(" + code + ")의 최근 헤드라인만 근거로 "
+        "이벤트 드리븐 3줄 진입 필터 초안을 한국어로 다듬어라. 투자 조언은 하지 마라.\n"
+        "반드시 JSON만 출력: {\"label\":\"temporary|review|structural\",\"confidence\":\"low|medium\","
+        "\"summary\":\"한 줄 요약(실제 헤드라인 근거)\",\"lines\":{\"business_intact\":\"...\","
+        "\"cause_temporary\":\"...\",\"balance_sheet_ok\":\"...\"}}\n"
+        "규칙: 일시적 이벤트(소송·벌금·리콜·가이던스 하향·관세·파업·환율·실적 쇼크)는 temporary, "
+        "구조적 훼손(파산·분식회계·상장폐지·구조적 수요 붕괴·배당 중단·경쟁력 상실)은 structural, "
+        "근거가 약하면 review/low. 재무제표 수치는 보지 않았으므로 balance_sheet_ok에는 반드시 확인 필요라고 써라. "
+        "각 줄 끝에 (기사 기반 예비 추정)을 붙여라.\n\n헤드라인:\n" + heads
+    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(key)}"
+    body = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 512},
+    }).encode("utf-8")
+    try:
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        text = payload["candidates"][0]["content"]["parts"][0]["text"]
+        text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.MULTILINE).strip()
+        obj = json.loads(text)
+        label = obj.get("label") if obj.get("label") in ("temporary", "review", "structural") else None
+        conf = obj.get("confidence") if obj.get("confidence") in ("low", "medium") else None
+        lines = obj.get("lines") if isinstance(obj.get("lines"), dict) else None
+        summary = obj.get("summary")
+        if not label or not conf or not lines or not summary:
+            raise ValueError("missing fields")
+        out = dict(draft)
+        out["ai_mode"] = "gemini"
+        out["gemini_model"] = model
+        out["label"] = label
+        out["confidence"] = conf
+        out["summary"] = str(summary)[:300]
+        out["lines"] = {
+            "business_intact": str(lines.get("business_intact", ""))[:200],
+            "cause_temporary": str(lines.get("cause_temporary", ""))[:200],
+            "balance_sheet_ok": str(lines.get("balance_sheet_ok", ""))[:200],
+        }
+        return out
+    except Exception as exc:
+        print(f"[warn] gemini refine {code}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return None
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# main
+# ══════════════════════════════════════════════════════════════════════════
+
 def load_previous() -> dict:
     try:
         with OUT_PATH.open("r", encoding="utf-8") as fh:
@@ -223,11 +848,16 @@ def main() -> int:
     prev = load_previous()
     prev_values = prev.get("values") if isinstance(prev.get("values"), dict) else {}
     prev_watch = prev.get("watchlist") if isinstance(prev.get("watchlist"), dict) else {}
+    prev_bt = prev.get("ai_backtest") if isinstance(prev.get("ai_backtest"), dict) else {}
+    prev_news = prev.get("ai_news") if isinstance(prev.get("ai_news"), dict) else {}
+    prev_model = prev.get("ai_backtest_model") if isinstance(prev.get("ai_backtest_model"), dict) else None
 
-    # 1) Fetch every Yahoo symbol once (failures become None and are handled per field).
+    # 1) Fetch frames. Watch tickers get 5y (also covers their 1y stats);
+    #    crisis-only tickers get 1y.
     frames: dict[str, Any] = {}
     for symbol in sorted(set(CRISIS_TICKERS.values()) | set(WATCH_TICKERS.values())):
-        frames[symbol] = fetch_history(symbol)
+        period = "5y" if symbol in set(WATCH_TICKERS.values()) else "1y"
+        frames[symbol] = fetch_history(symbol, period=period)
 
     # 2) Crisis values with per-field fallback to the previous snapshot.
     values: dict[str, Optional[float]] = {}
@@ -284,6 +914,85 @@ def main() -> int:
             else:
                 log(f"[warn] watch {code}: unavailable and no previous entry")
 
+    # 4) AI module ① — 5y backtest per ticker.
+    ai_backtest: dict[str, dict] = {}
+    pooled_rows: list[dict] = []
+    for code, symbol in WATCH_TICKERS.items():
+        df = frames.get(symbol)
+        result = None
+        rows: list[dict] = []
+        if df is not None and len(df) > HIGH_LOOKBACK + 10:
+            w = watchlist.get(code) or {}
+            dd_now = None
+            if w.get("price") and w.get("high52"):
+                dd_now = (float(w["price"]) / float(w["high52"]) - 1.0) * 100.0
+            try:
+                result, rows = build_backtest(df, dd_now)
+            except Exception as exc:
+                print(f"[warn] backtest {code}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        if result is not None:
+            ai_backtest[code] = result
+            pooled_rows.extend(rows)
+        elif isinstance(prev_bt.get(code), dict):
+            ai_backtest[code] = prev_bt[code]
+            log(f"[warn] backtest {code}: keeping previous backtest result")
+        else:
+            log(f"[warn] backtest {code}: unavailable and no previous result")
+
+    # 5) Pooled logistic helper (transparency aid, not a guarantee).
+    X, y = [], []
+    for r in pooled_rows:
+        if r.get("dd") is None or r.get("vol") is None:
+            continue
+        X.append([float(r["dd"]), float(r["vol"])])
+        y.append(int(r["y"]))
+    model = _logistic_fit(X, y, l2=1.0)
+    ai_model: Optional[dict] = None
+    if model:
+        model["method"] = "pure-Python L2 logistic · pooled(진입 낙폭, 20일 변동성) · 참고용"
+        model["features"] = ["entry_dd_pct", "entry_vol20_pct"]
+        ai_model = model
+        for code, bt in ai_backtest.items():
+            if bt.get("current_dd_pct") is not None and bt.get("current_vol20") is not None:
+                bt["prob_est"] = _logistic_predict(model, float(bt["current_dd_pct"]), float(bt["current_vol20"]))
+            else:
+                bt["prob_est"] = None
+    elif prev_model:
+        ai_model = prev_model
+
+    # 6) AI module ② — news + 3-line draft.
+    ai_news: dict[str, dict] = {}
+    gemini_used = False
+    for code, symbol in WATCH_TICKERS.items():
+        items: list[dict] = []
+        try:
+            items = news_from_yfinance(symbol, limit=5)
+        except Exception as exc:
+            print(f"[warn] news {code}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        if len(items) < 3:
+            try:
+                rss = news_from_google_rss(code, limit=5)
+            except Exception as exc:
+                print(f"[warn] rss {code}: {type(exc).__name__}: {exc}", file=sys.stderr)
+                rss = []
+            if rss:
+                items = _dedupe_headlines(items + rss, limit=5)
+        items = _dedupe_headlines(items, limit=5)
+        if items:
+            draft = draft_from_headlines(code, items)
+            refined = refine_with_gemini(code, draft)
+            if refined:
+                draft = refined
+                gemini_used = True
+            draft["as_of"] = datetime.now(KST).isoformat(timespec="seconds")
+            draft["headline_count"] = len(items)
+            ai_news[code] = draft
+        elif isinstance(prev_news.get(code), dict):
+            ai_news[code] = prev_news[code]
+            log(f"[warn] news {code}: keeping previous news draft")
+        else:
+            log(f"[warn] news {code}: no headlines and no previous draft")
+
     now_kst = datetime.now(KST)
     as_of = now_kst.isoformat(timespec="seconds")
     snapshot: dict[str, Any] = {
@@ -295,10 +1004,32 @@ def main() -> int:
         "stale_fields": stale_fields,
         "field_dates": field_dates,
         "crisis_score": compute_score(values),
+        "ai_meta": {
+            "generated_at": as_of,
+            "backtest_window": "5y",
+            "backtest_rule": f"−15/−20/−25% 진입 · +{int(TAKE_PROFIT_PCT)}%/−{abs(int(STOP_LOSS_PCT))}% · 최대{MAX_HOLD_DAYS}일 · 동시터치 시 손절 처리",
+            "smoothed_win_rate": "(wins+1)/(n+2) · Laplace prior 50%",
+            "news_mode": "gemini" if gemini_used else "rule-based",
+            "gemini_enabled": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+            "model_samples": len(y),
+        },
+        "ai_backtest_model": ai_model,
+        "ai_backtest": ai_backtest,
+        "ai_news": ai_news,
     }
 
-    OUT_PATH.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    log(json.dumps(snapshot, ensure_ascii=False, indent=2))
+    OUT_PATH.write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    log(json.dumps({k: v for k, v in snapshot.items() if not k.startswith("ai_")},
+                   ensure_ascii=False, indent=2))
+    for code, bt in ai_backtest.items():
+        log(f"[ai_backtest] {code}: {bt.get('sample_note')} · avg {bt.get('avg_return_pct')}% · "
+            f"ev {bt.get('ev_pct')}% · bucket {bt.get('default_threshold_pct')}%")
+    for code, nw in ai_news.items():
+        log(f"[ai_news] {code}: {nw.get('ai_mode')} / {nw.get('label')} ({nw.get('confidence')}) · "
+            f"{len(nw.get('headlines') or [])} headlines")
     log(f"[done] wrote {OUT_PATH} as_of={as_of} stale={stale_fields or 'none'}")
 
     # Exit 0 even with stale fields (the page handles partial data); only a
