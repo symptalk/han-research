@@ -16,6 +16,7 @@ concurrency:
 jobs:
   update-snapshot:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,6 +30,11 @@ jobs:
         run: pip install --upgrade pip yfinance
 
       - name: Fetch market snapshot
+        env:
+          # Optional — add a repository secret named GEMINI_API_KEY to refine the
+          # news 3-line filter draft with Gemini. Without it, the rule-based
+          # classifier runs cleanly (zero API keys required).
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/fetch_snapshot.py
 
       - name: Commit & push snapshot.json if changed
@@ -42,3 +48,6 @@ jobs:
           git add snapshot.json
           git commit -m "chore(snapshot): daily market data auto-update ($(date -u +%Y-%m-%d))"
           git push
+
+
+
