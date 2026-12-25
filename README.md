@@ -1,4 +1,4 @@
-# HAN RESEARCH · 이벤트 드리븐 실험실 (v2 — AI 2종 + 터미널 UI 업그레이드)
+# HAN RESEARCH · 이벤트 드리븐 실험실 (v4 — 7섹터 43종목 자동 스캐너 + SPCX 관찰 전용)
 
 **40만 원 실험 계좌** 템플릿 웹앱 — 이벤트 드리븐 평균회귀(Event-Driven Mean Reversion) 실험실.
 PC·모바일 반응형, **순수 정적 프론트엔드**(index.html + styles.css + app.js + data.js). 외부 백엔드 없음 → GitHub Pages 배포.
@@ -15,8 +15,8 @@ projects/han-invest-hub/
 ├── styles.css        # 인스티튜셔널 다크 터미널 · #0B0D10 · 1px border · tabular mono
 ├── app.js            # 상태(localStorage)·렌더·이벤트·계산 로직
 ├── data.js           # 시드 데이터 · 설정 (이름 변경은 여기 config 3줄)
-├── snapshot.json     # 자동 생성 스냅샷 (GitHub Actions가 매일 07:00 KST 갱신)
-├── scripts/fetch_snapshot.py        # yfinance 수집 + 5Y 백테스트 + 뉴스 필터 초안(규칙 기반/Gemini 선택)
+├── snapshot.json     # 자동 생성 스냅샷 (GitHub Actions가 매일 07:00 KST 갱신 · 7섹터 43종목 · spcx_log 일별 누적)
+├── scripts/fetch_snapshot.py        # yfinance 배치 수집 + 200일선 추세 + 5Y 백테스트 + 뉴스 필터 초안
 ├── .github/workflows/update-snapshot.yml  # 매일 07:00 KST cron + workflow_dispatch
 ├── assets/fonts/     # Pretendard woff2 (로컬)
 └── README.md
@@ -37,9 +37,12 @@ python3 -m http.server 8080     # → http://localhost:8080
 
 1. `.github/workflows/update-snapshot.yml` — 매일 **22:00 UTC = 07:00 KST**(미국 장 마감 후) + 수동 `workflow_dispatch`.
 2. `pip install yfinance` → `python scripts/fetch_snapshot.py` → `snapshot.json`이 바뀐 경우에만 `HAN RESEARCH Bot` 이름으로 commit & push.
-3. `scripts/fetch_snapshot.py` — Python 3.12, Yahoo Finance(yfinance)에서 6개 위기 지표와 와치리스트 7종목 종가·52주 고점을 수집:
+3. `scripts/fetch_snapshot.py` — Python 3.12, Yahoo Finance(yfinance)에서 **한 번의 배치 다운로드** `yfinance.download(..., period="5y", group_by="ticker", threads=True)`로 6개 위기 지표 + 와치리스트 43종목을 수집(로컬 기준 4초 내외):
    - `us10y`(^TNX) · `dxy`(DX-Y.NYB) · `usdkrw`(KRW=X, 실패 시 Frankfurter) · `ndx_dev`(^IXIC 50일선 괴리) · `spx_dd`(^GSPC 52주 고점 대비 낙폭) · `vix`(^VIX)
-   - 와치리스트: `AAPL`, `GOOGL`, `QQQ`, `IVV`, `SCHD`, `005380`(005380.KS), `000270`(000270.KS)
+   - **7섹터 43종목 유니버스** (중복 0): 빅테크 9(`AAPL` `MSFT` `GOOGL` `AMZN` `META` `NVDA` `TSLA` `PLTR` **`SPCX`**) · 반도체 4(`TSM` `AVGO` `AMD` `ASML`) · 금융 5(`JPM` `BRK-B` `V` `MA` `GS`) · 제약 5(`LLY` `NVO` `JNJ` `ABBV` `PFE`) · 바이오 5(`MRNA` `VRTX` `REGN` `GILD` `BIIB`) · 소비재 5(`COST` `WMT` `KO` `MCD` `NKE`) · 산업·에너지 5(`XOM` `CVX` `CAT` `LMT` `GE`) · 지수·KR 5(`QQQ` `IVV` `SCHD` `005380.KS` `000270.KS`)
+   - 종목별 `price` · `high52` · `date` · `sector` · `watchOnly` · **200일선 추세**(`ma200`, `above200`, `ma200_dev_pct` — 실제 일별 종가 200개 단순이동평균, 200거래일 미만이면 `null`) · `bars`.
+   - **SPCX (SpaceX · IPO 2026-06-12 NASDAQ) = `watchOnly: true` 관찰 전용**: 5Y 백테스트에서 제외(`ai_backtest`에 아예 없음) → 매수 신호·`유리 (EV+)` 계산에 절대 섞이지 않음. 대신 뉴스·시세는 수집하고 스냅샷 안 `spcx_log.entries`에 `{date, close, high52, drawdown_pct, ma200_dev_pct, headlines}` 1행을 매일 누적(같은 날짜는 덮어씀 · 워크플로가 `snapshot.json`만 커밋하므로 로그도 같은 파일에 실음) → 첫날부터 5년 데이터셋을 쌓음. 요약 `spcx_log {days, first_date, last_date, target_years:5, entries}`.
+   - **뉴스**: 종목별 최대 **3건**(`NEWS_LIMIT=3`), 8스레드 병렬 수집·`.news` 실패 시 Google News RSS 폴백, 한 종목이 실패하면 직전 초안 유지 또는 건너뜀 — 워크플로는 실패하지 않음 (`ai_meta.missing_*`에 기록).
    - **필드별 폴백**: 한 종목이 실패해도 기존 `snapshot.json`의 직전 유효값을 유지하고 `field_status[key] = "stale_kept"`로 표시(전부 실패한 경우에만 exit 1). NaN·비정상 범위 값은 버림.
 4. 페이지를 열면 `app.js`가 `./snapshot.json?t=Date.now()`를 자동 fetch → `as_of`가 `state.crisis.lastAutoSnapshot`보다 **새로울 때만** 지표 6개와 매칭 종목의 가격·52주 고점을 자동 반영(배지 `자동 갱신 MM-DD`).
    - 절대 건드리지 않음: 매매 일지(`journal`), 실전 전적(`trackRecord`), 시드, 켈리, 직접 추가한 종목, 악재 유형·3줄 필터, 직접 수정(`수동 입력`)한 카드 가격.
@@ -71,7 +74,10 @@ config: {
 상단 우측 **출격 타이밍 칩** (`400/1000 주의`)을 누르면 위기 레이더로 이동합니다.
 
 ### Module 1 · 우량주 급락 레이더 & 30/30/40 분할 계산기 (기본 탭)
-- **와치리스트 7종목**: `AAPL`(애플), `GOOGL`(알파벳 A), `QQQ`, `IVV`, `SCHD`, `005380`(현대차), `000270`(기아) + `+ 종목 추가 / 삭제`.
+- **7섹터 43종목 유니버스**: 빅테크 9(M7+PLTR+SPCX) · 반도체 4 · 금융 5 · 제약 5 · 바이오 5 · 소비재 5 · 산업·에너지 5 · 지수·KR 5 + `+ 종목 추가 / 삭제`. 기존 localStorage(7종목) 사용자는 첫 로드 때 새 36종목이 **1회성으로 자동 병합**되고 기존 가격·필터·편집·저널은 그대로 유지됩니다.
+- **섹터 필터 pills**: `전체 · 빅테크 · 반도체 · 금융 · 제약 · 바이오 · 소비재 · 산업·에너지 · 지수·KR · 관찰` 한 줄 가로 스크롤 + 각 섹터 개수.
+- **200일선 추세 pill**: 요약행에 `200일 위` / `200일 아래` / `200일 —`, 필터 칩 `200일 위 N` · `200일 아래 N`(다시 누르면 해제). 상세 카드 본문에 200일선 값·괴리 %.
+- **SPCX(스페이스X) = 관찰 전용**: 요약행 `관찰 · 데이터 수집 D+N` 배지, `관찰` 섹터 칩으로만 모아 보기, 신호는 `관찰 전용 · 데이터 수집 (매수 신호 제외)` 고정, `유리 (EV+)`·켈리·계산기·최대 낙폭 주목에서 제외. 본문에 `spcx_log` 일별 누적 현황(일수·기간·5년 목표).
 - 카드 입력: **현재가 · 고점가** → 낙폭 자동 계산 + 구간 태그(`고점 근접` / `1차 구간 −15%` / `2차 구간 −25%` / `3차 구간 −35%`).
 - **악재 유형**: `일시적` / `검토중` / `구조적 훼손` + **3줄 진입 필터**(체크 = 통과)
   1. ① 1년 뒤에도 문제인가? (아니오면 체크)
@@ -140,6 +146,10 @@ config: {
 - **와치리스트 카드**: ① 종목·배지·낙폭·구간·낙폭 게이지 → ② AI 백테스트 스트립(`5Y 실측`·`보정 승률 XX% (n=X)`·`평균`·`표본 적음`·`이 승률로 켈리 적용`) → ③ `<details>` “AI 뉴스 · 3줄 필터 초안”(기본 접힘, 최대 낙폭 카드만 열림, 링크 새 창) → ④ 현재가/고점가·악재 유형·3줄 필터(수동 선택 유지).
 - 모바일 390×844: 주요 신규 버튼 40~44px 탭 타깃, 가로 오버플로 0.
 
+### UI (v4 — 7섹터 자동 스캐너 · 섹터/추세 필터 · SPCX 관찰)
+- 섹터 필터(가로 스크롤 1줄) × 신호 필터(전체/유리 EV+/급락 −15%↓) × 200일선 추세(200일 위/아래)는 **AND 결합**. 신호 칩 숫자는 선택한 섹터·추세 안에서, 추세 칩 숫자는 선택한 섹터·신호 안에서, 섹터 숫자는 전체 기준으로 갱신됩니다. 조건에 맞는 종목이 없으면 「섹터 · 신호 · 추세」 조합을 안내하고 `전체 종목 보기`로 모두 초기화.
+- `유리 (EV+)` 필터는 `watchOnly`(SPCX)를 명시적으로 제외하고, `focusCode()`(오늘의 AI 신호·최대 낙폭 주목)도 관찰 전용을 건너뜁니다.
+
 ### UI (v3 — 컴팩트 아코디언 와치리스트)
 - **한 줄 요약 카드**: 모든 와치리스트 카드는 기본으로 컴팩트 요약행(종목·이름 · 낙폭%·구간 pill · `보정 XX%` · `EV +XX%` · `▾/▴` 44px 탭 영역)만 보이고, 요약행을 클릭/탭하면 본문(AI 백테스트 스트립 · `이 승률로 켈리 적용` · AI 뉴스 〈details〉 · 현재가/고점가 입력 · 악재 유형 · 3줄 필터 체크박스 · 신호·`계산기로 →`)이 펼쳐집니다.
 - **기본 펼침**: 데스크톱은 최대 낙폭 주목 카드 **1장만** 펼침, 모바일(≤768px)은 **전부 접힘**이라 390×844 한 화면에 7종목이 모두 들어옵니다.
@@ -161,7 +171,7 @@ config: {
 1440×900 데스크톱 + 390×844 모바일에서 확인한 항목:
 콘솔·페이지 에러 0, 요청 실패 0, 가로 오버플로 0, 위기 점수 시드 재현(400·[130,117,54,53,46]) 및 단계 전이(0·249·250·499·500·749·750·1000), 스냅샷 JSON 가져오기, 급락 레이더 신호·추가/삭제, 30/30/40 계산기, 켈리(하프/쿼터/풀/기댓값 마이너스), 일지 생성·수정·청산·삭제·새로고침 유지, JSON 내보내기/가져오기·초기화, 복리 트랙, 전적 추가·편집·삭제.
 자동 스냅샷(`tools/verify_auto.py`): 페이지 열기 시 `snapshot.json` 자동 반영(값·점수·배지), 일지·전적·시드·켈리·추가 종목·필터·수동 수정 카드 보존, 같은 `as_of`에서 수동값 유지, 더 새로운 `as_of`에서만 재반영, 두 수동 버튼 동작, 모바일 배지·오버플로.
-AI v2+v3(`tools/verify_ai.py`): 라이브에서 `ai_backtest`·`ai_news` 자동 로드, `이 승률로 켈리 적용` → p·EV·추천 금액 갱신, `<details>` 펼침 시 실제 뉴스 링크·`기사 기반 예비 추정`, 새로고침 후 일지·전적·시드·켈리·수동 가격·체크박스 보존, 데스크톱·모바일 콘솔 에러 0·가로 오버플로 0, 컴팩트 요약행 접힘/펼침·필터 칩(전체 7·유리 6·급락 3)·빈 필터 상태·전체 펼치기/접기·`바로 분석 ↓` 자동 펼침, 스크린샷 2장(`downloads/han_research_compact_mobile.png`·`han_research_compact_desktop.png`).
+AI v2+v3+v4(`tools/verify_ai.py` · `tools/verify_7sector.py`): 라이브에서 `ai_backtest`·`ai_news` 자동 로드(43종목 · 백테스트 42 · SPCX 제외), `이 승률로 켈리 적용` → p·EV·추천 금액 갱신, `<details>` 펼침 시 실제 뉴스 링크·`기사 기반 예비 추정`, 새로고침 후 일지·전적·시드·켈리·수동 가격·체크박스 보존, 구버전 localStorage(7종목) → 43종목 1회성 병합, 섹터 필터 pills(빅테크 9·반도체 4·금융 5·제약 5·바이오 5·소비재 5·산업·에너지 5·지수·KR 5·관찰 1), 200일선 추세 칩(200일 위/아래)·카드 pill, SPCX `관찰 · 데이터 수집` 배지 + `유리 (EV+)` 제외, 데스크톱·모바일 콘솔 에러 0·가로 오버플로 0, 스크린샷 2장(`downloads/han_research_7sector_desktop.png`·`han_research_7sector_mobile.png`).
 
 ## 배포 정보
 

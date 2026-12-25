@@ -1025,3 +1025,59 @@ input[type="date"] { color-scheme: dark; }
   .wsum-chev { width: 40px; height: 44px; }
   .wsum .wmeta { display: none; }
 }
+
+/* ═══════════════════════════ 7-SECTOR UNIVERSE · 200일선 추세 · SPCX 관찰 (v4) ═══════════════════════════ */
+
+/* 섹터 필터 — 한 줄 가로 스크롤 pills */
+.sector-scroll {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; max-width: 100%; min-width: 0;
+  overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; -ms-overflow-style: none;
+  padding-bottom: 2px; scroll-snap-type: x proximity;
+}
+.sector-scroll::-webkit-scrollbar { display: none; }
+.sector-scroll .wchip { flex: 0 0 auto; scroll-snap-align: start; }
+.sector-scroll .wchip[data-sf].on { border-color: rgba(111, 168, 245, .5); background: rgba(111, 168, 245, .14); color: var(--text); }
+.sector-scroll .wchip[data-sf].on b { color: var(--blue-t); }
+.sector-scroll .wchip-watch { border-style: dashed; }
+.sector-scroll .wchip-watch.on { border-color: rgba(156, 195, 250, .55); background: rgba(156, 195, 250, .14); }
+
+.watch-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+.watch-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
+.tchips { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.tchips-label { font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: var(--text-3); white-space: nowrap; }
+.wchip.tchip.on[data-tw="above"] { border-color: var(--emerald-ln); background: var(--emerald-bg); color: var(--emerald-t); }
+.wchip.tchip.on[data-tw="above"] b { color: var(--emerald-t); }
+.wchip.tchip.on[data-tw="below"] { border-color: var(--red-ln); background: var(--red-bg); color: var(--red-t); }
+.wchip.tchip.on[data-tw="below"] b { color: var(--red-t); }
+
+/* 200일선 추세 pill + SPCX 관찰 배지 */
+.sum-pill.ma.up { border-color: var(--emerald-ln); background: var(--emerald-bg); color: var(--emerald-t); font-weight: 700; }
+.sum-pill.ma.down { border-color: var(--red-ln); background: var(--red-bg); color: var(--red-t); font-weight: 700; }
+.sum-pill.ma.none { color: var(--text-3); border-style: dashed; }
+.sum-pill.watch { border-color: rgba(156, 195, 250, .5); background: rgba(111, 168, 245, .14); color: var(--blue-t); font-weight: 700; }
+.sum-pill.watch-day { color: var(--blue-t); border-color: rgba(156, 195, 250, .35); }
+.badge-watch { border-color: rgba(156, 195, 250, .5); color: var(--blue-t); background: rgba(111, 168, 245, .12); font-weight: 700; }
+.sector-tag { color: var(--text-2); }
+.wbody-ma { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ma-note { font-size: 11px; color: var(--text-3); }
+.ma-note.up b { color: var(--emerald-t); }
+.ma-note.down b { color: var(--red-t); }
+.ma-note.none { color: var(--text-3); font-style: italic; }
+.wcard.sig-watchonly { --sig: #6FA8F5; border-color: rgba(111, 168, 245, .34); }
+.signal.watchonly { color: var(--blue-t); white-space: normal; }
+.wo-note { font-size: 11.5px; line-height: 1.5; color: var(--text-2); border: 1px dashed rgba(156, 195, 250, .35); background: rgba(111, 168, 245, .07); border-radius: 8px; padding: 8px 10px; }
+.wo-note b { color: var(--blue-t); }
+.wo-note code { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+.ai-strip.watch-strip { border-color: rgba(156, 195, 250, .3); background: rgba(111, 168, 245, .06); }
+.aipill.aip-watch { color: var(--blue-t); border-color: rgba(156, 195, 250, .5); background: rgba(111, 168, 245, .14); font-weight: 700; }
+.aipill.aip-watch b { color: var(--blue-t); }
+
+@media (max-width: 680px) {
+  .watch-bar-row .wchips { order: 1; }
+  .watch-bar-row .tchips { order: 2; flex: 1 1 auto; }
+  .watch-bar-row .w-expand { order: 3; margin-left: auto; }
+  .tchips-label { display: none; }
+  .wchip.tchip { height: 34px; padding: 0 10px; font-size: 12px; }
+}

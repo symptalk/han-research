@@ -154,12 +154,20 @@
         </div>
 
         <div class="watch-bar" id="watchBar" aria-label="와치리스트 필터와 펼침">
-          <div class="wchips" id="watchChips" role="group" aria-label="와치리스트 빠른 필터">
-            <button type="button" class="wchip on" data-wf="all" aria-pressed="true">전체 <b class="num" data-wc="all">0</b></button>
-            <button type="button" class="wchip" data-wf="ev" aria-pressed="false">유리 (EV+) <b class="num" data-wc="ev">0</b></button>
-            <button type="button" class="wchip" data-wf="dip" aria-pressed="false">급락 (−15%↓) <b class="num" data-wc="dip">0</b></button>
+          <div class="sector-scroll" id="sectorChips" role="group" aria-label="섹터 필터 (가로 스크롤)"></div>
+          <div class="watch-bar-row">
+            <div class="wchips" id="watchChips" role="group" aria-label="와치리스트 빠른 필터">
+              <button type="button" class="wchip on" data-wf="all" aria-pressed="true">전체 <b class="num" data-wc="all">0</b></button>
+              <button type="button" class="wchip" data-wf="ev" aria-pressed="false">유리 (EV+) <b class="num" data-wc="ev">0</b></button>
+              <button type="button" class="wchip" data-wf="dip" aria-pressed="false">급락 (−15%↓) <b class="num" data-wc="dip">0</b></button>
+            </div>
+            <div class="tchips" id="trendChips" role="group" aria-label="200일선 추세 필터">
+              <span class="tchips-label">200일선 추세</span>
+              <button type="button" class="wchip tchip" data-tw="above" aria-pressed="false">200일 위 <b class="num" data-tc="above">0</b></button>
+              <button type="button" class="wchip tchip" data-tw="below" aria-pressed="false">200일 아래 <b class="num" data-tc="below">0</b></button>
+            </div>
+            <button type="button" class="btn btn-sm w-expand" id="watchExpandAll" aria-pressed="false">전체 펼치기</button>
           </div>
-          <button type="button" class="btn btn-sm w-expand" id="watchExpandAll" aria-pressed="false">전체 펼치기</button>
         </div>
         <div class="watch-grid" id="watchGrid"></div>
         <div class="empty" id="watchEmpty" hidden>

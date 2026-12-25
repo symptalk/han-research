@@ -102,10 +102,14 @@
   }
 
   /* ─────────────────────────── state ─────────────────────────── */
+  /* v3 유니버스 마이그레이션 버전 — 예전 localStorage(7종목)에 없던 시드 종목을 1회만 병합 */
+  var UNIVERSE_VERSION = 2;
+
   function freshState() {
     var snap = DATA.crisis.snapshot;
     return {
       version: 1,
+      watchlistUniverseVersion: UNIVERSE_VERSION,
       experiment: { seed: DATA.experiment.seed, simTarget: DATA.experiment.simTarget },
       crisis: {
         values: Object.assign({}, snap.values),
@@ -121,7 +125,7 @@
       }),
       calc: { ticker: DATA.calc.ticker, peak: null, budget: DATA.calc.budget, capPct: DATA.calc.capPct },
       kelly: { winRatePct: DATA.kelly.winRatePct, avgWinPct: DATA.kelly.avgWinPct, avgLossPct: DATA.kelly.avgLossPct, mode: DATA.kelly.mode, source: null },
-      ai: { asOf: null, meta: null, model: null, backtest: {}, news: {} },
+      ai: { asOf: null, meta: null, model: null, backtest: {}, news: {}, spcxLog: null },
       journal: [],
       journalSeq: 0,
       trackRecord: DATA.trackRecord.map(function (t) { return Object.assign({}, t); })
@@ -137,15 +141,58 @@
       name: String(w.name || code).slice(0, 40),
       market: String(w.market || ''),
       currency: w.currency === 'KRW' ? 'KRW' : 'USD',
+      sector: typeof w.sector === 'string' ? w.sector : null,
+      watchOnly: !!w.watchOnly,
+      ipoDate: typeof w.ipoDate === 'string' ? w.ipoDate : null,
       price: parseNum(w.price),
       peak: parseNum(w.peak),
       priceAsOf: typeof w.priceAsOf === 'string' ? w.priceAsOf : null,
       priceSource: typeof w.priceSource === 'string' ? w.priceSource : null,
+      ma200: parseNum(w.ma200),
+      above200: (typeof w.above200 === 'boolean') ? w.above200 : null,
+      ma200Dev: parseNum(w.ma200Dev),
       eventType: ['temporary', 'review', 'structural'].indexOf(w.eventType) >= 0 ? w.eventType : 'review',
       filters: [0, 1, 2].map(function (i) { return !!(w.filters && w.filters[i]); }),
       editedAt: typeof w.editedAt === 'string' ? w.editedAt : null,
       autoAsOf: typeof w.autoAsOf === 'string' ? w.autoAsOf : null
     };
+  }
+
+  function seedMeta(code) {
+    for (var i = 0; i < DATA.watchlist.length; i++) if (DATA.watchlist[i].code === code) return DATA.watchlist[i];
+    return null;
+  }
+
+  /* 시드 유니버스 병합 — 기존 사용자의 가격·필터·편집·추가 종목은 그대로 두고
+   * (1) 섹터·관찰전용 같은 메타는 항상 보강, (2) 새 시드 종목은 1회만 추가, (3) 순서는 섹터 순으로 정렬. */
+  function mergeSeedWatchlist(list, seenVersion) {
+    var byCode = {}, seedOrder = {};
+    list.forEach(function (w) { byCode[w.code] = w; });
+    DATA.watchlist.forEach(function (s, i) { seedOrder[s.code] = i; });
+    list.forEach(function (w) {
+      var s = seedMeta(w.code);
+      if (!s) return;
+      if (!w.sector) w.sector = s.sector || null;
+      if (s.watchOnly) { w.watchOnly = true; if (!w.ipoDate && s.ipoDate) w.ipoDate = s.ipoDate; }
+      if ((!w.name || w.name === w.code) && s.name) w.name = s.name;
+      if (!w.market && s.market) w.market = s.market;
+    });
+    var out = list.slice();
+    if (seenVersion !== UNIVERSE_VERSION) {
+      DATA.watchlist.forEach(function (s) {
+        if (byCode[s.code]) return;
+        var item = normalizeWatch(Object.assign({}, s, { eventType: 'review', filters: [false, false, false], editedAt: null, autoAsOf: null }));
+        if (item) out.push(item);
+      });
+    }
+    out.sort(function (a, b) {
+      var ia = seedOrder[a.code], ib = seedOrder[b.code];
+      if (ia !== undefined && ib !== undefined) return ia - ib;
+      if (ia !== undefined) return -1;
+      if (ib !== undefined) return 1;
+      return 0;
+    });
+    return out;
   }
 
   function normalizeEntry(e) {
@@ -202,6 +249,8 @@
     if (Array.isArray(raw.watchlist)) {
       base.watchlist = raw.watchlist.map(normalizeWatch).filter(Boolean);
     }
+    base.watchlist = mergeSeedWatchlist(base.watchlist, raw.watchlistUniverseVersion);
+    base.watchlistUniverseVersion = UNIVERSE_VERSION;
     if (raw.calc && typeof raw.calc === 'object') {
       base.calc.ticker = typeof raw.calc.ticker === 'string' ? raw.calc.ticker : base.calc.ticker;
       base.calc.peak = parseNum(raw.calc.peak);
@@ -230,7 +279,8 @@
         meta: (raw.ai.meta && typeof raw.ai.meta === 'object') ? raw.ai.meta : null,
         model: (raw.ai.model && typeof raw.ai.model === 'object') ? raw.ai.model : null,
         backtest: (raw.ai.backtest && typeof raw.ai.backtest === 'object') ? raw.ai.backtest : {},
-        news: (raw.ai.news && typeof raw.ai.news === 'object') ? raw.ai.news : {}
+        news: (raw.ai.news && typeof raw.ai.news === 'object') ? raw.ai.news : {},
+        spcxLog: (raw.ai.spcxLog && typeof raw.ai.spcxLog === 'object') ? raw.ai.spcxLog : null
       };
     }
     if (Array.isArray(raw.journal)) base.journal = raw.journal.map(normalizeEntry).filter(Boolean);
@@ -242,7 +292,7 @@
   var state = null;
   var lastSavedAt = null;
   /* watchlist accordion / filter UI state — in-memory only, never persisted to localStorage */
-  var watchUI = { filter: 'all', open: {} };
+  var watchUI = { sector: 'all', filter: 'all', trend: 'all', open: {} };
 
   function loadState() {
     var raw = null;
@@ -453,10 +503,32 @@
     }
   }
 
+  /* 메타(섹터·관찰전용·상장일·200일선 추세)만 스냅샷에서 반영 — 가격·고점·사용자 편집은 건드리지 않음.
+   * 같은 as_of여도 항상 최신 메타로 맞춰서, 구버전에서 올라온 사용자도 200일선 pill을 바로 본다. */
+  function applyWatchMetaSnapshot(json) {
+    var wl = json && json.watchlist;
+    if (!wl || typeof wl !== 'object') return 0;
+    var n = 0;
+    state.watchlist.forEach(function (item) {
+      var e = wl[item.code];
+      if (!e || typeof e !== 'object') return;
+      var changed = false;
+      if (typeof e.sector === 'string' && e.sector && item.sector !== e.sector) { item.sector = e.sector; changed = true; }
+      if (e.watchOnly === true && !item.watchOnly) { item.watchOnly = true; changed = true; }
+      if (typeof e.ipo_date === 'string' && e.ipo_date && item.ipoDate !== e.ipo_date) { item.ipoDate = e.ipo_date; changed = true; }
+      if ('ma200' in e) { var v = parseNum(e.ma200); if (item.ma200 !== v) { item.ma200 = v; changed = true; } }
+      if ('above200' in e) { var b = (typeof e.above200 === 'boolean') ? e.above200 : null; if (item.above200 !== b) { item.above200 = b; changed = true; } }
+      if ('ma200_dev_pct' in e) { var d = parseNum(e.ma200_dev_pct); if (item.ma200Dev !== d) { item.ma200Dev = d; changed = true; } }
+      if (changed) n++;
+    });
+    return n;
+  }
+
   function applyWatchlistSnapshot(json, fallbackMd) {
     var wl = json && json.watchlist;
     if (!wl || typeof wl !== 'object') return 0;
     var asOfMd = mdOf(json && json.as_of) || fallbackMd || null;
+    applyWatchMetaSnapshot(json);
     var n = 0;
     state.watchlist.forEach(function (item) {
       var e = wl[item.code];
@@ -495,7 +567,8 @@
       meta: (json.ai_meta && typeof json.ai_meta === 'object') ? json.ai_meta : null,
       model: (json.ai_backtest_model && typeof json.ai_backtest_model === 'object') ? json.ai_backtest_model : null,
       backtest: hasBt ? bt : {},
-      news: hasNw ? nw : {}
+      news: hasNw ? nw : {},
+      spcxLog: (json.spcx_log && typeof json.spcx_log === 'object') ? json.spcx_log : null
     };
     return true;
   }
@@ -573,10 +646,15 @@
     fetch('./snapshot.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
-        if (tryAutoApplySnapshot(j)) showToast('최신 스냅샷 자동 반영 · ' + state.crisis.asOf);
-        else if ((!state.ai || !state.ai.asOf) && applyAiFromSnapshot(j)) {
-          saveNow(); renderWatchlist();
+        if (tryAutoApplySnapshot(j)) { showToast('최신 스냅샷 자동 반영 · ' + state.crisis.asOf); return; }
+        // 같은 스냅샷이어도 메타(섹터·200일선·SPCX 로그)는 보정 — 마이그레이션 직후 사용자도 바로 최신 메타를 본다
+        var metaN = applyWatchMetaSnapshot(j);
+        var metaChanged = metaN > 0;
+        if (j && j.spcx_log && typeof j.spcx_log === 'object' && state.ai) {
+          if (JSON.stringify(state.ai.spcxLog || null) !== JSON.stringify(j.spcx_log)) { state.ai.spcxLog = j.spcx_log; metaChanged = true; }
         }
+        if ((!state.ai || !state.ai.asOf) && applyAiFromSnapshot(j)) metaChanged = true;
+        if (metaChanged) { saveNow(); renderWatchlist(); renderAiFocus(); }
       })
       .catch(function (err) {
         if (window.console && console.warn) console.warn('snapshot.json 자동 확인 실패:', err && err.message ? err.message : err);
@@ -653,6 +731,8 @@
   }
   function filterPass(item) { return item.filters.filter(Boolean).length; }
   function signalOf(item) {
+    // 관찰 전용(SPCX) — 매수 신호(GO·진입 후보 등)를 절대 내지 않음
+    if (item.watchOnly) return { key: 'watchonly', cls: 'watchonly', sigCls: 'sig-watchonly', label: '관찰 전용 · 데이터 수집 (매수 신호 제외)' };
     var dd = drawdownOf(item);
     var pass = filterPass(item);
     if (dd === null) return { key: 'blank', cls: 'blank', sigCls: 'sig-blank', label: '가격 입력 전' };
@@ -677,6 +757,7 @@
   function focusCode() {
     var best = null, bestDd = null;
     state.watchlist.forEach(function (w) {
+      if (w.watchOnly) return; // 관찰 전용(SPCX)은 AI 신호·최대 낙폭 주목에서 제외
       var dd = drawdownOf(w);
       if (dd === null) return;
       if (bestDd === null || dd < bestDd) { bestDd = dd; best = w.code; }
@@ -688,7 +769,26 @@
     return clamp((-dd) / 40 * 100, 0, 100);
   }
 
+  function spcxLogInfo() {
+    var log = state.ai && state.ai.spcxLog;
+    return (log && typeof log === 'object') ? log : null;
+  }
+
   function aiBacktestStripHTML(item) {
+    if (item.watchOnly) {
+      var log = spcxLogInfo();
+      var days = log && log.days ? log.days : null;
+      var first = log && log.first_date ? log.first_date : null;
+      var last = log && log.last_date ? log.last_date : null;
+      var yrs = (log && log.target_years) || 5;
+      var span = first ? ' (' + esc(first) + (last && last !== first ? ' → ' + esc(last) : '') + ')' : '';
+      return '<div class="ai-strip watch-strip" data-ai="watch">' +
+        '<span class="aip-label">관찰 전용</span>' +
+        '<span class="aipill aip-watch">관찰 · 데이터 수집' + (days ? ' <b class="num">D+' + days + '</b>' : '') + '</span>' +
+        '<span class="aipill muted" title="snapshot.json spcx_log — 매일 1행씩 누적(같은 날짜는 덮어씀)">일별 로그 <b class="num">' + (days || 0) + '일</b>' + span + ' · ' + yrs + '년 목표</span>' +
+        '<span class="aipill muted">5Y 백테스트 · EV 계산 제외</span>' +
+        '</div>';
+    }
     var bt = aiBtOf(item.code);
     if (!bt) {
       return '<div class="ai-strip empty-strip"><span class="aip-label">AI 백테스트</span>' +
@@ -769,21 +869,90 @@
     return code === focusCode();
   }
   function matchesWatchFilter(item, f) {
-    if (f === 'ev') { var ev = watchEvOf(item); return ev !== null && ev > 0; }
+    if (f === 'ev') {
+      if (item.watchOnly) return false; // SPCX 관찰 전용 — 유리(EV+) 추천에서 제외
+      var ev = watchEvOf(item); return ev !== null && ev > 0;
+    }
     if (f === 'dip') { var dd = drawdownOf(item); return dd !== null && dd <= -15; }
     return true;
   }
+  function matchesSectorFilter(item, s) {
+    if (!s || s === 'all') return true;
+    if (s === 'watch') return !!item.watchOnly;
+    return item.sector === s;
+  }
+  function matchesTrendFilter(item, t) {
+    if (!t || t === 'all') return true;
+    if (t === 'above') return item.above200 === true;
+    if (t === 'below') return item.above200 === false;
+    return true;
+  }
+  function matchesAllWatchFilters(item) {
+    return matchesSectorFilter(item, watchUI.sector) && matchesTrendFilter(item, watchUI.trend) && matchesWatchFilter(item, watchUI.filter);
+  }
+  function sectorLabel(id) {
+    if (id === 'watch') return '관찰';
+    for (var i = 0; i < DATA.sectors.length; i++) if (DATA.sectors[i].id === id) return DATA.sectors[i].label;
+    return id;
+  }
   function watchFilterCounts() {
-    var c = { all: state.watchlist.length, ev: 0, dip: 0 };
+    // 신호 칩 카운트 = 현재 섹터·추세 필터 안에서
+    var c = { all: 0, ev: 0, dip: 0 };
     state.watchlist.forEach(function (w) {
+      if (!matchesSectorFilter(w, watchUI.sector) || !matchesTrendFilter(w, watchUI.trend)) return;
+      c.all++;
       if (matchesWatchFilter(w, 'ev')) c.ev++;
       if (matchesWatchFilter(w, 'dip')) c.dip++;
     });
     return c;
   }
-  function resetWatchUI() { watchUI.filter = 'all'; watchUI.open = {}; }
+  function sectorFilterCounts() {
+    var c = { all: state.watchlist.length, watch: 0 };
+    DATA.sectors.forEach(function (s) { c[s.id] = 0; });
+    state.watchlist.forEach(function (w) {
+      if (w.watchOnly) c.watch++;
+      if (w.sector && c[w.sector] !== undefined) c[w.sector]++;
+    });
+    return c;
+  }
+  function trendFilterCounts() {
+    // 200일선 추세 카운트 = 현재 섹터·신호 필터 안에서
+    var c = { above: 0, below: 0, none: 0 };
+    state.watchlist.forEach(function (w) {
+      if (!matchesSectorFilter(w, watchUI.sector) || !matchesWatchFilter(w, watchUI.filter)) return;
+      if (w.above200 === true) c.above++;
+      else if (w.above200 === false) c.below++;
+      else c.none++;
+    });
+    return c;
+  }
+  function resetWatchUI() { watchUI.sector = 'all'; watchUI.filter = 'all'; watchUI.trend = 'all'; watchUI.open = {}; }
+
+  function trendPillHTML(item) {
+    if (item.above200 === true || item.above200 === false) {
+      var up = item.above200 === true;
+      var dev = item.ma200Dev !== null ? fmtSignedPct(item.ma200Dev, 1) : '—';
+      var title = '200일선 대비 ' + dev + (item.ma200 !== null ? ' · 200일선 ' + fmt(item.ma200, 2) : '');
+      return '<span class="sum-pill ma ' + (up ? 'up' : 'down') + '" data-out="ma" title="' + esc(title) + '">200일 ' + (up ? '위' : '아래') + '</span>';
+    }
+    return '<span class="sum-pill ma none" data-out="ma" title="200거래일 미만 — 200일선 미형성">200일 —</span>';
+  }
+
+  function maDetailHTML(item) {
+    if (item.above200 === true || item.above200 === false) {
+      var up = item.above200 === true;
+      return '<span class="ma-note ' + (up ? 'up' : 'down') + '" data-out="manote">200일선 ' + (item.ma200 !== null ? fmt(item.ma200, 2) : '—') +
+        ' · 현재가 괴리 ' + (item.ma200Dev !== null ? fmtSignedPct(item.ma200Dev, 1) : '—') + ' → <b>' + (up ? '200일 위' : '200일 아래') + '</b></span>';
+    }
+    return '<span class="ma-note none" data-out="manote">200일선 미형성 — 상장 후 거래일 200일 미만이라 200일 추세는 계산하지 않습니다</span>';
+  }
 
   function watchSummaryAiHTML(item) {
+    if (item.watchOnly) {
+      var log = spcxLogInfo();
+      var d = (log && log.days) ? 'D+' + log.days : 'D+1';
+      return '<span class="sum-pill watch" data-out="watchbadge">관찰 · 데이터 수집</span><span class="sum-pill watch-day num" data-out="watchday">' + esc(d) + '</span>';
+    }
     var bt = aiBtOf(item.code);
     var shrunk = bt ? parseNum(bt.win_rate_shrunk) : null;
     var ev = bt ? parseNum(bt.ev_pct) : null;
@@ -792,7 +961,7 @@
     var win = '<span class="sum-pill win' + (shrunk === null ? ' muted' : '') + '" title="' + esc(winTitle) + '">보정 <b class="num">' + (shrunk === null ? '—' : fmt(shrunk, 1) + '%') + '</b></span>';
     var evCls = ev === null ? ' muted' : (ev > 0 ? ' good' : (ev < 0 ? ' bad' : ''));
     var evHtml = '<span class="sum-pill ev' + evCls + '" title="5Y 백테스트 기댓값 (EV)">EV <b class="num">' + (ev === null ? '—' : fmtSignedPct(ev, 1)) + '</b></span>';
-    return win + evHtml;
+    return trendPillHTML(item) + win + evHtml;
   }
 
   function watchCardHTML(item) {
@@ -802,18 +971,32 @@
     var dp = depthOf(dd);
     var isFocus = focusCode() === item.code && dd !== null;
     var isOpen = isWatchOpen(item.code);
-    var hidden = !matchesWatchFilter(item, watchUI.filter);
+    var hidden = !matchesAllWatchFilters(item);
     var bodyId = 'wbody-' + item.code;
     var badge = item.editedAt
       ? '<span class="badge badge-ref edited" data-out="ref">수동 입력</span>'
       : (item.autoAsOf
         ? '<span class="badge badge-auto" data-out="ref" title="' + esc(item.priceSource || '') + '">자동 갱신 ' + esc(item.autoAsOf) + '</span>'
         : '<span class="badge badge-ref" data-out="ref" title="' + esc(item.priceSource || '') + '">참고 ' + esc((item.priceAsOf || '').slice(5) || '—') + '</span>');
+    var sectorTag = item.sector ? '<span class="badge badge-line sector-tag">' + esc(sectorLabel(item.sector)) + '</span>' : '';
+    var watchBadge = item.watchOnly ? '<span class="badge badge-watch" data-out="watchbadge">관찰 · 데이터 수집</span>' : '';
     var seg = EVENT_TYPES.map(function (t) {
       return '<button type="button" data-act="type" data-v="' + t.key + '" class="' + (item.eventType === t.key ? 'on' : '') + '">' + t.label + '</button>';
     }).join('');
     var ddCls = 'dd-num num' + (dp.cls ? ' ' + dp.cls : '') + (dd !== null && dd <= -15 ? ' deep' : '');
-    return '<article class="wcard ' + sg.sigCls + (isFocus ? ' is-focus' : '') + (isOpen ? ' is-open' : '') + '" data-code="' + esc(item.code) + '" data-open="' + (isOpen ? 'true' : 'false') + '"' + (hidden ? ' hidden' : '') + '>' +
+    var entryHTML = item.watchOnly
+      ? ('<div class="wo-note"><b>관찰 전용 종목</b> — 매수 신호(3줄 필터·유리 EV+ 필터·켈리)에서 제외됩니다. 매일 종가·52주 고점·낙폭·헤드라인을 <code>snapshot.json → spcx_log</code>에 1행씩 누적해 5년 데이터셋을 만듭니다(같은 날짜는 덮어씀).</div>')
+      : ('<div class="field"><span>악재 유형</span><div class="seg" role="group" aria-label="' + esc(item.code) + ' 악재 유형">' + seg + '</div></div>' +
+        '<div class="filters"><span class="flabel">3줄 진입 필터 · 체크 = 통과</span>' +
+          '<label class="chk"><input type="checkbox" data-f="f0"' + (item.filters[0] ? ' checked' : '') + '><span>① 1년 뒤에도 문제인가? <em>(아니오면 체크)</em></span></label>' +
+          '<label class="chk"><input type="checkbox" data-f="f1"' + (item.filters[1] ? ' checked' : '') + '><span>② 영업이익률·현금흐름 생존?</span></label>' +
+          '<label class="chk"><input type="checkbox" data-f="f2"' + (item.filters[2] ? ' checked' : '') + '><span>③ 핵심 해자 유지?</span></label>' +
+        '</div>');
+    var footHTML = item.watchOnly
+      ? ('<div class="wcard-foot"><span class="signal ' + sg.cls + '" data-out="signal">' + esc(sg.label) + '</span></div>')
+      : ('<div class="wcard-foot"><span class="signal ' + sg.cls + '" data-out="signal">' + esc(sg.label) + '</span>' +
+          '<button type="button" class="btn btn-sm" data-act="calc">계산기로 →</button></div>');
+    return '<article class="wcard ' + sg.sigCls + (isFocus ? ' is-focus' : '') + (isOpen ? ' is-open' : '') + '" data-code="' + esc(item.code) + '" data-sector="' + esc(item.sector || '') + '" data-open="' + (isOpen ? 'true' : 'false') + '"' + (hidden ? ' hidden' : '') + '>' +
       '<div class="wsum-row">' +
         '<button type="button" class="wsum" data-act="toggle" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + esc(bodyId) + '" aria-label="' + esc(item.code + ' ' + item.name) + ' 상세 ' + (isOpen ? '접기' : '펼치기') + '">' +
           '<span class="wsum-id"><span class="wcode num">' + esc(item.code) + '</span><span class="wname">' + esc(item.name) + '</span>' +
@@ -826,7 +1009,8 @@
         '<button type="button" class="icon-btn wdel" data-act="del" aria-label="' + esc(item.code) + ' 삭제">✕</button>' +
       '</div>' +
       '<div class="wbody" id="' + esc(bodyId) + '">' +
-        '<div class="wbody-meta">' + badge + (isFocus ? '<span class="focus-flag">최대 낙폭</span>' : '') + '</div>' +
+        '<div class="wbody-meta">' + sectorTag + watchBadge + badge + (isFocus ? '<span class="focus-flag">최대 낙폭</span>' : '') + '</div>' +
+        '<div class="wbody-ma">' + trendPillHTML(item) + maDetailHTML(item) + '</div>' +
         '<div class="wcard-mid">' +
           '<div class="dd-meter" aria-hidden="true"><i class="dm-fill ' + dp.cls + '" data-out="ddbar" style="width:' + ddMeterPct(dd).toFixed(1) + '%"></i>' +
             '<span class="dm-t" style="left:37.5%"></span><span class="dm-t" style="left:62.5%"></span><span class="dm-t" style="left:87.5%"></span></div>' +
@@ -837,18 +1021,22 @@
           '<label class="field"><span>현재가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="price" value="' + (item.price === null ? '' : item.price) + '" placeholder="—" aria-label="' + esc(item.code) + ' 현재가"></label>' +
           '<label class="field"><span>고점가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="peak" value="' + (item.peak === null ? '' : item.peak) + '" placeholder="—" aria-label="' + esc(item.code) + ' 고점가"></label>' +
         '</div>' +
-        '<div class="field"><span>악재 유형</span><div class="seg" role="group" aria-label="' + esc(item.code) + ' 악재 유형">' + seg + '</div></div>' +
-        '<div class="filters"><span class="flabel">3줄 진입 필터 · 체크 = 통과</span>' +
-          '<label class="chk"><input type="checkbox" data-f="f0"' + (item.filters[0] ? ' checked' : '') + '><span>① 1년 뒤에도 문제인가? <em>(아니오면 체크)</em></span></label>' +
-          '<label class="chk"><input type="checkbox" data-f="f1"' + (item.filters[1] ? ' checked' : '') + '><span>② 영업이익률·현금흐름 생존?</span></label>' +
-          '<label class="chk"><input type="checkbox" data-f="f2"' + (item.filters[2] ? ' checked' : '') + '><span>③ 핵심 해자 유지?</span></label>' +
-        '</div>' +
-        '<div class="wcard-foot">' +
-          '<span class="signal ' + sg.cls + '" data-out="signal">' + esc(sg.label) + '</span>' +
-          '<button type="button" class="btn btn-sm" data-act="calc">계산기로 →</button>' +
-        '</div>' +
+        entryHTML +
+        footHTML +
       '</div>' +
     '</article>';
+  }
+
+  function buildSectorChips() {
+    var host = $('#sectorChips');
+    if (!host || host.dataset.built) return;
+    var html = '<button type="button" class="wchip on" data-sf="all" aria-pressed="true">전체 <b class="num" data-sc="all">0</b></button>';
+    DATA.sectors.forEach(function (sc) {
+      html += '<button type="button" class="wchip" data-sf="' + esc(sc.id) + '" aria-pressed="false">' + esc(sc.label) + ' <b class="num" data-sc="' + esc(sc.id) + '">0</b></button>';
+    });
+    html += '<button type="button" class="wchip wchip-watch" data-sf="watch" aria-pressed="false">관찰 <b class="num" data-sc="watch">0</b></button>';
+    host.innerHTML = html;
+    host.dataset.built = '1';
   }
 
   function visibleWatchCards() {
@@ -872,6 +1060,22 @@
       var n = $('[data-wc]', b);
       if (n) n.textContent = String(c[b.dataset.wf] || 0);
     });
+    var sc = sectorFilterCounts();
+    $$('#sectorChips [data-sf]').forEach(function (b) {
+      var on = watchUI.sector === b.dataset.sf;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var n = $('[data-sc]', b);
+      if (n) n.textContent = String(sc[b.dataset.sf] || 0);
+    });
+    var tc = trendFilterCounts();
+    $$('#trendChips [data-tw]').forEach(function (b) {
+      var on = watchUI.trend === b.dataset.tw;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var n = $('[data-tc]', b);
+      if (n) n.textContent = String(tc[b.dataset.tw] || 0);
+    });
   }
   function applyWatchFilter() {
     var grid = $('#watchGrid');
@@ -879,7 +1083,7 @@
     var shown = 0;
     $$('.wcard', grid).forEach(function (card) {
       var item = findWatch(card.dataset.code);
-      var hide = !item || !matchesWatchFilter(item, watchUI.filter);
+      var hide = !item || !matchesAllWatchFilters(item);
       card.hidden = hide;
       if (!hide) shown++;
     });
@@ -889,9 +1093,12 @@
       var noMatch = state.watchlist.length > 0 && shown === 0;
       empty.hidden = !noMatch;
       if (noMatch) {
-        var label = watchUI.filter === 'ev' ? '유리 (EV+)' : (watchUI.filter === 'dip' ? '급락 (−15%↓)' : '전체');
+        var parts = [];
+        if (watchUI.sector !== 'all') parts.push(sectorLabel(watchUI.sector));
+        if (watchUI.filter !== 'all') parts.push(watchUI.filter === 'ev' ? '유리 (EV+)' : (watchUI.filter === 'dip' ? '급락 (−15%↓)' : '전체'));
+        if (watchUI.trend !== 'all') parts.push(watchUI.trend === 'above' ? '200일 위' : '200일 아래');
         var t = $('#watchFilterEmptyText');
-        if (t) t.textContent = '「' + label + '」 조건에 맞는 종목이 ' + state.watchlist.length + '개 중 없습니다.';
+        if (t) t.textContent = '「' + (parts.length ? parts.join(' · ') : '전체') + '」 조건에 맞는 종목이 ' + state.watchlist.length + '개 중 없습니다.';
       }
     }
     syncExpandAllBtn();
@@ -916,6 +1123,7 @@
 
   function renderWatchlist() {
     var grid = $('#watchGrid');
+    buildSectorChips();
     grid.innerHTML = state.watchlist.map(watchCardHTML).join('');
     $('#watchEmpty').hidden = state.watchlist.length > 0;
     applyWatchFilter();
@@ -1078,8 +1286,10 @@
   function syncCalcInputs() {
     var sel = $('#calcTicker');
     if (!sel) return;
-    var codes = state.watchlist.map(function (w) { return w.code; });
-    var opts = state.watchlist.map(function (w) {
+    // 관찰 전용(SPCX)은 계산기 대상에서 제외 (현재 선택된 경우에만 예외로 유지)
+    var calcItems = state.watchlist.filter(function (w) { return !w.watchOnly || w.code === state.calc.ticker; });
+    var codes = calcItems.map(function (w) { return w.code; });
+    var opts = calcItems.map(function (w) {
       return '<option value="' + esc(w.code) + '">' + esc(w.code) + ' · ' + esc(w.name) + '</option>';
     }).join('');
     if (state.calc.ticker && codes.indexOf(state.calc.ticker) < 0) {
@@ -1799,7 +2009,10 @@
         var code = focusCode();
         if (!code) return;
         setTab('dip', { hash: false, noScroll: true });
-        if (watchUI.filter !== 'all') { watchUI.filter = 'all'; applyWatchFilter(); }
+        if (watchUI.filter !== 'all' || watchUI.sector !== 'all' || watchUI.trend !== 'all') {
+          watchUI.filter = 'all'; watchUI.sector = 'all'; watchUI.trend = 'all';
+          applyWatchFilter();
+        }
         var card = $$('.wcard').filter(function (c) { return c.dataset.code === code; })[0];
         if (!card) return;
         setCardOpen(card, true);
@@ -1813,12 +2026,26 @@
       });
     }
 
-    // watchlist quick filter chips + expand all
+    // watchlist quick filter chips + sector pills + 200d trend pill + expand all
     var chips = $('#watchChips');
     if (chips) chips.addEventListener('click', function (e) {
       var b = e.target.closest('[data-wf]');
       if (!b) return;
       watchUI.filter = b.dataset.wf;
+      applyWatchFilter();
+    });
+    var sectorChips = $('#sectorChips');
+    if (sectorChips) sectorChips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sf]');
+      if (!b) return;
+      watchUI.sector = b.dataset.sf;
+      applyWatchFilter();
+    });
+    var trendChips = $('#trendChips');
+    if (trendChips) trendChips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tw]');
+      if (!b) return;
+      watchUI.trend = (watchUI.trend === b.dataset.tw) ? 'all' : b.dataset.tw;
       applyWatchFilter();
     });
     var expandAllBtn = $('#watchExpandAll');
@@ -1829,7 +2056,7 @@
     });
     var filterReset = $('#watchFilterReset');
     if (filterReset) filterReset.addEventListener('click', function () {
-      watchUI.filter = 'all';
+      watchUI.filter = 'all'; watchUI.sector = 'all'; watchUI.trend = 'all';
       applyWatchFilter();
     });
 
@@ -1967,6 +2194,8 @@
       });
       if (!state.calc.ticker) { state.calc.ticker = code; state.calc.peak = null; }
       watchUI.filter = 'all';
+      watchUI.sector = 'all';
+      watchUI.trend = 'all';
       watchUI.open[code] = true;
       saveNow();
       $('#addCode').value = ''; $('#addName').value = '';
@@ -2140,6 +2369,7 @@
   /* test / debug hook (read-only helpers) */
   window.HAN_HUB_INTERNALS = {
     get state() { return state; },
+    get watchUI() { return watchUI; },
     crisisCompute: crisisCompute,
     calcLadder: calcLadder,
     kellyCalc: kellyCalc,
@@ -2158,6 +2388,10 @@
     aiBtOf: aiBtOf,
     aiNewsOf: aiNewsOf,
     focusCode: focusCode,
+    matchesWatchFilter: matchesWatchFilter,
+    matchesSectorFilter: matchesSectorFilter,
+    matchesTrendFilter: matchesTrendFilter,
+    watchFilterCounts: watchFilterCounts,
     KEY: KEY
   };
 })();

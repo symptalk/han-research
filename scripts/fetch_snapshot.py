@@ -6,22 +6,31 @@ Runs inside GitHub Actions (see .github/workflows/update-snapshot.yml) and write
 
 What it produces
 ----------------
-1. ``values`` / ``watchlist`` / ``crisis_score`` — the original crisis radar + watchlist
-   closes & 52-week highs (1y daily history, per-field fallback to previous snapshot).
-2. ``ai_backtest`` — REAL 5-year event-driven mean-reversion backtest per watch ticker
-   (no guessed stats): entry when drawdown from the trailing 252-day high first crosses
-   −15% / −20% / −25%, exit at take-profit +30% vs stop-loss −15% (if both hit on the
-   same day, counted as a stop-loss — conservative) or a 180-trading-day time stop.
+1. ``values`` / ``crisis_score`` — the original 6-field crisis radar (per-field fallback
+   to the previous snapshot).
+2. ``watchlist`` — 7-sector universe of 43 unique tickers (M7 + PLTR + SPCX watch-only,
+   반도체/AI, 금융, 제약, 바이오, 소비재, 산업·에너지, 지수·KR): last close, 52-week high,
+   **200-day SMA trend** (``ma200`` / ``above200`` / ``ma200_dev_pct``) and sector tags,
+   all from ONE batched ``yfinance.download(..., group_by='ticker', threads=True)`` 5y pull.
+3. ``ai_backtest`` — REAL 5-year event-driven mean-reversion backtest per non-watch-only
+   ticker (no guessed stats): entry when drawdown from the trailing 252-day high first
+   crosses −15% / −20% / −25%, exit at take-profit +30% vs stop-loss −15% (if both hit on
+   the same day, counted as a stop-loss — conservative) or a 180-trading-day time stop.
    Win rates are Laplace-smoothed ``(wins+1)/(n+2)`` so tiny samples stay honest, and
-   ``low_sample`` flags n < 3.
-3. ``ai_backtest_model`` — small pure-Python L2-regularised logistic helper (pooled
+   ``low_sample`` flags n < 3. **SPCX (SpaceX, watch-only) is never backtested or scored**
+   so it can never leak into buy signals or the EV+ filter.
+4. ``ai_backtest_model`` — small pure-Python L2-regularised logistic helper (pooled
    across tickers, features: entry drawdown & 20-day volatility) — a transparency aid,
    never a guarantee.
-4. ``ai_news`` — up to 5 recent headlines per ticker (yfinance ``.news`` with Google
+5. ``ai_news`` — up to 3 recent headlines per ticker (yfinance ``.news`` with Google
    News RSS fallback via stdlib) + a rule-based sentiment/event classifier and a
    3-line filter DRAFT (always labelled as a preliminary, article-based guess).
-   If ``GEMINI_API_KEY`` is set the draft is optionally refined via Gemini REST API;
-   any error falls back cleanly to the rule-based draft.
+   A failed/rate-limited ticker is skipped or keeps its previous draft — it never fails
+   the run. If ``GEMINI_API_KEY`` is set the draft is optionally refined via Gemini REST.
+6. ``spcx_log`` — watch-only SPCX (IPO 2026-06-12) daily time-series log carried inside
+   snapshot.json itself (the workflow only auto-commits snapshot.json, so the log lives
+   there): one lightweight row per trading date (close, 52w high, drawdown, headlines)
+   appended every run so a genuine 5-year dataset accumulates from day one.
 
 Design rules
 ------------
@@ -61,28 +70,107 @@ CRISIS_TICKERS = {
     "vix": "^VIX",         # CBOE Volatility Index
 }
 
-# Watchlist code -> Yahoo Finance symbol
-WATCH_TICKERS = {
-    "AAPL": "AAPL",
-    "GOOGL": "GOOGL",
-    "QQQ": "QQQ",
-    "IVV": "IVV",
-    "SCHD": "SCHD",
-    "005380": "005380.KS",  # Hyundai Motor (KOSPI)
-    "000270": "000270.KS",  # Kia (KOSPI)
-}
-KRW_CODES = {"005380", "000270"}
+# ── 7-sector universe — 43 unique tickers (code, Yahoo symbol, sector id, watch_only) ──
+UNIVERSE = [
+    # 빅테크 — M7 + 혁신(PLTR) + 관찰 전용 SPCX (SpaceX · IPO 2026-06-12 NASDAQ)
+    ("AAPL", "AAPL", "bigtech", False),
+    ("MSFT", "MSFT", "bigtech", False),
+    ("GOOGL", "GOOGL", "bigtech", False),
+    ("AMZN", "AMZN", "bigtech", False),
+    ("META", "META", "bigtech", False),
+    ("NVDA", "NVDA", "bigtech", False),
+    ("TSLA", "TSLA", "bigtech", False),
+    ("PLTR", "PLTR", "bigtech", False),
+    ("SPCX", "SPCX", "bigtech", True),      # SpaceX — 관찰 전용 (데이터 수집), 매수 신호 제외
+    # 반도체/AI
+    ("TSM", "TSM", "semi", False),
+    ("AVGO", "AVGO", "semi", False),
+    ("AMD", "AMD", "semi", False),
+    ("ASML", "ASML", "semi", False),
+    # 금융
+    ("JPM", "JPM", "finance", False),
+    ("BRK-B", "BRK-B", "finance", False),
+    ("V", "V", "finance", False),
+    ("MA", "MA", "finance", False),
+    ("GS", "GS", "finance", False),
+    # 제약/빅파마
+    ("LLY", "LLY", "pharma", False),
+    ("NVO", "NVO", "pharma", False),
+    ("JNJ", "JNJ", "pharma", False),
+    ("ABBV", "ABBV", "pharma", False),
+    ("PFE", "PFE", "pharma", False),
+    # 바이오/혁신제약
+    ("MRNA", "MRNA", "biotech", False),
+    ("VRTX", "VRTX", "biotech", False),
+    ("REGN", "REGN", "biotech", False),
+    ("GILD", "GILD", "biotech", False),
+    ("BIIB", "BIIB", "biotech", False),
+    # 소비재
+    ("COST", "COST", "consumer", False),
+    ("WMT", "WMT", "consumer", False),
+    ("KO", "KO", "consumer", False),
+    ("MCD", "MCD", "consumer", False),
+    ("NKE", "NKE", "consumer", False),
+    # 산업/에너지
+    ("XOM", "XOM", "industrial", False),
+    ("CVX", "CVX", "industrial", False),
+    ("CAT", "CAT", "industrial", False),
+    ("LMT", "LMT", "industrial", False),
+    ("GE", "GE", "industrial", False),
+    # 지수 · 기존 KR
+    ("QQQ", "QQQ", "index", False),
+    ("IVV", "IVV", "index", False),
+    ("SCHD", "SCHD", "index", False),
+    ("005380", "005380.KS", "index", False),   # Hyundai Motor (KOSPI)
+    ("000270", "000270.KS", "index", False),   # Kia (KOSPI)
+]
+SECTORS = [
+    ("bigtech", "빅테크"),
+    ("semi", "반도체"),
+    ("finance", "금융"),
+    ("pharma", "제약"),
+    ("biotech", "바이오"),
+    ("consumer", "소비재"),
+    ("industrial", "산업·에너지"),
+    ("index", "지수·KR"),
+]
 
-# News search seeds (fallback Google News RSS queries)
-NEWS_QUERY = {
-    "AAPL": ("en-US", "US", "US:en", "Apple stock"),
-    "GOOGL": ("en-US", "US", "US:en", "Alphabet Google stock"),
-    "QQQ": ("en-US", "US", "US:en", "Invesco QQQ ETF"),
-    "IVV": ("en-US", "US", "US:en", "iShares Core S&P 500 ETF"),
-    "SCHD": ("en-US", "US", "US:en", "Schwab US Dividend Equity ETF"),
-    "005380": ("ko", "KR", "KR:ko", "현대차 주식"),
-    "000270": ("ko", "KR", "KR:ko", "기아 주식"),
+# Watchlist code -> Yahoo Finance symbol (ordered)
+WATCH_TICKERS = {code: symbol for code, symbol, _sector, _wo in UNIVERSE}
+WATCH_SECTOR = {code: sector for code, _symbol, sector, _wo in UNIVERSE}
+WATCH_ONLY = {code for code, _symbol, _sector, wo in UNIVERSE if wo}
+KRW_CODES = {"005380", "000270"}
+MA200_WINDOW = 200
+NEWS_LIMIT = 3
+
+SPCX_CODE = "SPCX"
+SPCX_IPO_DATE = "2026-06-12"
+SPCX_TARGET_YEARS = 5
+SPCX_LOG_MAX_HEADLINES = 3
+
+# News search seeds (fallback Google News RSS queries) — default is "{code} stock"
+NEWS_NAME = {
+    "AAPL": "Apple stock", "MSFT": "Microsoft stock", "GOOGL": "Alphabet Google stock",
+    "AMZN": "Amazon stock", "META": "Meta Platforms stock", "NVDA": "Nvidia stock",
+    "TSLA": "Tesla stock", "PLTR": "Palantir stock", "SPCX": "SpaceX SPCX stock",
+    "TSM": "TSMC stock", "AVGO": "Broadcom stock", "AMD": "AMD stock", "ASML": "ASML stock",
+    "JPM": "JPMorgan stock", "BRK-B": "Berkshire Hathaway stock", "V": "Visa stock",
+    "MA": "Mastercard stock", "GS": "Goldman Sachs stock",
+    "LLY": "Eli Lilly stock", "NVO": "Novo Nordisk stock", "JNJ": "Johnson & Johnson stock",
+    "ABBV": "AbbVie stock", "PFE": "Pfizer stock",
+    "MRNA": "Moderna stock", "VRTX": "Vertex Pharmaceuticals stock", "REGN": "Regeneron stock",
+    "GILD": "Gilead Sciences stock", "BIIB": "Biogen stock",
+    "COST": "Costco stock", "WMT": "Walmart stock", "KO": "Coca-Cola stock",
+    "MCD": "McDonald's stock", "NKE": "Nike stock",
+    "XOM": "Exxon Mobil stock", "CVX": "Chevron stock", "CAT": "Caterpillar stock",
+    "LMT": "Lockheed Martin stock", "GE": "GE Aerospace stock",
+    "QQQ": "Invesco QQQ ETF", "IVV": "iShares Core S&P 500 ETF", "SCHD": "Schwab US Dividend Equity ETF",
 }
+NEWS_QUERY = {
+    code: ("en-US", "US", "US:en", query) for code, query in NEWS_NAME.items()
+}
+NEWS_QUERY["005380"] = ("ko", "KR", "KR:ko", "현대차 주식")
+NEWS_QUERY["000270"] = ("ko", "KR", "KR:ko", "기아 주식")
 
 FRANKFURTER_URL = "https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW"
 
@@ -151,6 +239,96 @@ def fetch_history(symbol: str, period: str = "1y"):
             time.sleep(2 * attempt)
     print(f"[warn] yfinance {symbol} failed after {RETRIES} tries: {err}", file=sys.stderr)
     return None
+
+
+def _extract_symbol_frame(df, symbol: str):
+    """Slice one symbol's OHLCV frame out of a ``yfinance.download(group_by='ticker')`` result."""
+    try:
+        if getattr(df.columns, "nlevels", 1) > 1:
+            if symbol in set(df.columns.get_level_values(0)):
+                sub = df[symbol]
+            elif symbol in set(df.columns.get_level_values(1)):
+                sub = df.xs(symbol, axis=1, level=1)
+            else:
+                return None
+        else:
+            sub = df
+        if sub is None or len(sub) == 0 or "Close" not in getattr(sub, "columns", []):
+            return None
+        if sub["Close"].dropna().shape[0] == 0:
+            return None
+        return sub
+    except Exception:
+        return None
+
+
+def fetch_batch(symbols, period: str = "5y") -> dict:
+    """ONE batched ``yfinance.download(..., group_by='ticker', threads=True)`` 5y pull.
+
+    Returns {symbol: daily OHLC DataFrame}. Symbols missing from the batch are retried
+    one by one with ``fetch_history`` by the caller (see ``fetch_all_frames``).
+    """
+    import yfinance as yf  # imported lazily so --help/typos fail fast without it
+
+    syms = list(dict.fromkeys(symbols))
+    df = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            df = yf.download(
+                syms, period=period, interval="1d", group_by="ticker",
+                threads=True, auto_adjust=False, progress=False, timeout=30,
+            )
+            if df is not None and len(df):
+                break
+            print(f"[warn] batch download empty (try {attempt})", file=sys.stderr)
+            df = None
+        except Exception as exc:
+            print(f"[warn] batch download try {attempt}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            df = None
+        if attempt < RETRIES:
+            time.sleep(2 * attempt)
+    out: dict = {}
+    if df is None or not len(df):
+        return out
+    for sym in syms:
+        sub = _extract_symbol_frame(df, sym)
+        if sub is not None:
+            out[sym] = sub
+    return out
+
+
+def fetch_all_frames(symbols, period: str = "5y") -> dict:
+    """Batch 5y download first, then per-symbol retry only for whatever is missing."""
+    t0 = time.time()
+    syms = list(dict.fromkeys(symbols))
+    frames = fetch_batch(syms, period=period)
+    missing = [s for s in syms if s not in frames]
+    if missing:
+        log(f"[info] batch missing {len(missing)}/{len(syms)} — retrying individually: {', '.join(missing[:15])}")
+        for symbol in missing:
+            df = fetch_history(symbol, period=period)
+            if df is not None:
+                frames[symbol] = df
+    log(f"[info] yfinance frames {len(frames)}/{len(syms)} in {time.time() - t0:.1f}s")
+    return frames
+
+
+def ma200_stats(df) -> tuple[Optional[float], Optional[bool], Optional[float]]:
+    """200-day SMA trend from ACTUAL daily closes.
+
+    Returns (ma200, above200, dev_pct). All None when fewer than 200 closes exist
+    (e.g. SPCX listed 2026-06-12).
+    """
+    if df is None or "Close" not in getattr(df, "columns", []):
+        return None, None, None
+    closes = df["Close"].dropna()
+    if len(closes) < MA200_WINDOW:
+        return None, None, None
+    last = float(closes.iloc[-1])
+    ma = float(closes.tail(MA200_WINDOW).mean())
+    if not finite(last) or not finite(ma) or ma <= 0:
+        return None, None, None
+    return round(ma, 2), bool(last >= ma), round((last / ma - 1.0) * 100.0, 2)
 
 
 def fetch_frankfurter() -> Optional[tuple[float, str]]:
@@ -844,6 +1022,51 @@ def load_previous() -> dict:
         return {}
 
 
+def build_spcx_log(prev_log: Optional[dict], watch_entry: Optional[dict],
+                   headlines: Optional[list], now_kst: datetime) -> dict:
+    """Watch-only SPCX daily time-series log, carried inside ``snapshot.json -> spcx_log``.
+
+    One lightweight row per trading date (same-day reruns replace, never duplicate):
+    close, 52-week high, drawdown %, 200d MA deviation (None until 200 bars), headlines.
+    Old entries are read back from the previous snapshot so the dataset keeps growing.
+    """
+    entries = prev_log.get("entries") if isinstance(prev_log, dict) and isinstance(prev_log.get("entries"), list) else []
+    entries = [e for e in entries if isinstance(e, dict) and isinstance(e.get("date"), str)]
+    if isinstance(watch_entry, dict) and watch_entry.get("price") is not None and watch_entry.get("date") \
+            and not watch_entry.get("stale"):
+        close = watch_entry.get("price")
+        hi = watch_entry.get("high52")
+        dd = None
+        if finite(close) and finite(hi) and float(hi) > 0:
+            dd = round((float(close) / float(hi) - 1.0) * 100.0, 2)
+        row = {
+            "date": str(watch_entry["date"]),
+            "close": close,
+            "high52": hi,
+            "drawdown_pct": dd,
+            "ma200_dev_pct": watch_entry.get("ma200_dev_pct"),
+            "headlines": [str(h.get("title"))[:140] for h in (headlines or [])
+                          if isinstance(h, dict) and h.get("title")][:SPCX_LOG_MAX_HEADLINES],
+        }
+        entries = [e for e in entries if e.get("date") != row["date"]] + [row]
+    entries.sort(key=lambda e: str(e.get("date") or ""))
+    return {
+        "ticker": SPCX_CODE,
+        "name": "SpaceX",
+        "exchange": "NASDAQ",
+        "ipo_date": SPCX_IPO_DATE,
+        "watch_only": True,
+        "target_years": SPCX_TARGET_YEARS,
+        "note": "관찰 전용 — 매수 신호·유리(EV+) 계산에서 제외. 매일 종가·낙폭·헤드라인 1행씩 누적(같은 날짜는 덮어씀).",
+        "source": "Yahoo Finance (yfinance) daily close",
+        "updated_at": now_kst.isoformat(timespec="seconds"),
+        "days": len(entries),
+        "first_date": entries[0]["date"] if entries else None,
+        "last_date": entries[-1]["date"] if entries else None,
+        "entries": entries,
+    }
+
+
 def main() -> int:
     prev = load_previous()
     prev_values = prev.get("values") if isinstance(prev.get("values"), dict) else {}
@@ -852,12 +1075,9 @@ def main() -> int:
     prev_news = prev.get("ai_news") if isinstance(prev.get("ai_news"), dict) else {}
     prev_model = prev.get("ai_backtest_model") if isinstance(prev.get("ai_backtest_model"), dict) else None
 
-    # 1) Fetch frames. Watch tickers get 5y (also covers their 1y stats);
-    #    crisis-only tickers get 1y.
-    frames: dict[str, Any] = {}
-    for symbol in sorted(set(CRISIS_TICKERS.values()) | set(WATCH_TICKERS.values())):
-        period = "5y" if symbol in set(WATCH_TICKERS.values()) else "1y"
-        frames[symbol] = fetch_history(symbol, period=period)
+    # 1) ONE batched 5y yfinance download covers the 6 crisis series + 43 watchlist tickers.
+    all_symbols = sorted(set(CRISIS_TICKERS.values()) | set(WATCH_TICKERS.values()))
+    frames: dict[str, Any] = fetch_all_frames(all_symbols, period="5y")
 
     # 2) Crisis values with per-field fallback to the previous snapshot.
     values: dict[str, Optional[float]] = {}
@@ -891,33 +1111,55 @@ def main() -> int:
             field_dates[key] = None
             log(f"[warn] {key}: unavailable and no previous value")
 
-    # 3) Watchlist closing prices & 52-week highs.
+    # 3) Watchlist closing prices, 52-week highs, 200-day SMA trend + sector / watch-only tags.
     watchlist: dict[str, dict] = {}
+    watch_missing: list[str] = []
     for code, symbol in WATCH_TICKERS.items():
+        sector = WATCH_SECTOR.get(code)
+        is_watch_only = code in WATCH_ONLY
         df = frames.get(symbol)
         got = last_valid(df) if df is not None else None
         hi = high_52w(df) if df is not None else None
         if got and hi and got[0] > 0 and hi > 0:
             price = round(got[0], 2) if code not in KRW_CODES else round(got[0])
             high = round(hi, 2) if code not in KRW_CODES else round(hi)
-            watchlist[code] = {"price": price, "high52": high, "date": got[1]}
+            ma200, above200, ma200_dev = ma200_stats(df)
+            closes = df["Close"].dropna()
+            item: dict[str, Any] = {
+                "price": price,
+                "high52": high,
+                "date": got[1],
+                "sector": sector,
+                "watchOnly": is_watch_only,
+                "ma200": ma200,
+                "above200": above200,
+                "ma200_dev_pct": ma200_dev,
+                "bars": int(len(closes)),
+            }
+            if is_watch_only:
+                item["ipo_date"] = SPCX_IPO_DATE
+            watchlist[code] = item
         else:
             prev_item = prev_watch.get(code)
             if isinstance(prev_item, dict) and prev_item.get("price") is not None:
-                watchlist[code] = {
-                    "price": prev_item.get("price"),
-                    "high52": prev_item.get("high52", prev_item.get("peak")),
-                    "date": prev_item.get("date") or prev_item.get("priceAsOf"),
-                    "stale": True,
-                }
+                kept = dict(prev_item)
+                kept["sector"] = sector
+                kept["watchOnly"] = is_watch_only
+                kept["stale"] = True
+                watchlist[code] = kept
+                watch_missing.append(code)
                 log(f"[warn] watch {code}: keeping previous entry")
             else:
+                watch_missing.append(code)
                 log(f"[warn] watch {code}: unavailable and no previous entry")
 
-    # 4) AI module ① — 5y backtest per ticker.
+    # 4) AI module ① — 5y backtest per ticker. SPCX (watch-only) is NEVER backtested/scored.
     ai_backtest: dict[str, dict] = {}
     pooled_rows: list[dict] = []
+    bt_missing: list[str] = []
     for code, symbol in WATCH_TICKERS.items():
+        if code in WATCH_ONLY:
+            continue
         df = frames.get(symbol)
         result = None
         rows: list[dict] = []
@@ -935,8 +1177,10 @@ def main() -> int:
             pooled_rows.extend(rows)
         elif isinstance(prev_bt.get(code), dict):
             ai_backtest[code] = prev_bt[code]
+            bt_missing.append(code)
             log(f"[warn] backtest {code}: keeping previous backtest result")
         else:
+            bt_missing.append(code)
             log(f"[warn] backtest {code}: unavailable and no previous result")
 
     # 5) Pooled logistic helper (transparency aid, not a guarantee).
@@ -960,24 +1204,43 @@ def main() -> int:
     elif prev_model:
         ai_model = prev_model
 
-    # 6) AI module ② — news + 3-line draft.
-    ai_news: dict[str, dict] = {}
-    gemini_used = False
-    for code, symbol in WATCH_TICKERS.items():
+    # 6) AI module ② — news (max 3 headlines/ticker, threaded; any failure is skipped).
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    def _fetch_news_items(code: str) -> list[dict]:
+        symbol = WATCH_TICKERS[code]
         items: list[dict] = []
         try:
-            items = news_from_yfinance(symbol, limit=5)
+            items = news_from_yfinance(symbol, limit=NEWS_LIMIT)
         except Exception as exc:
             print(f"[warn] news {code}: {type(exc).__name__}: {exc}", file=sys.stderr)
-        if len(items) < 3:
+        if not items:
             try:
-                rss = news_from_google_rss(code, limit=5)
+                items = news_from_google_rss(code, limit=NEWS_LIMIT)
             except Exception as exc:
                 print(f"[warn] rss {code}: {type(exc).__name__}: {exc}", file=sys.stderr)
-                rss = []
-            if rss:
-                items = _dedupe_headlines(items + rss, limit=5)
-        items = _dedupe_headlines(items, limit=5)
+                items = []
+        return _dedupe_headlines(items, limit=NEWS_LIMIT)
+
+    codes = list(WATCH_TICKERS.keys())
+    fetched: dict[str, list[dict]] = {c: [] for c in codes}
+    news_t0 = time.time()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = {pool.submit(_fetch_news_items, c): c for c in codes}
+        for fut in as_completed(futs):
+            c = futs[fut]
+            try:
+                fetched[c] = fut.result() or []
+            except Exception as exc:
+                print(f"[warn] news worker {c}: {type(exc).__name__}: {exc}", file=sys.stderr)
+                fetched[c] = []
+    log(f"[info] news fetched for {sum(1 for c in codes if fetched[c])}/{len(codes)} tickers in {time.time() - news_t0:.1f}s")
+
+    ai_news: dict[str, dict] = {}
+    gemini_used = False
+    news_missing: list[str] = []
+    for code in codes:
+        items = fetched.get(code) or []
         if items:
             draft = draft_from_headlines(code, items)
             refined = refine_with_gemini(code, draft)
@@ -989,11 +1252,19 @@ def main() -> int:
             ai_news[code] = draft
         elif isinstance(prev_news.get(code), dict):
             ai_news[code] = prev_news[code]
+            news_missing.append(code)
             log(f"[warn] news {code}: keeping previous news draft")
         else:
+            news_missing.append(code)
             log(f"[warn] news {code}: no headlines and no previous draft")
 
+    # 7) SPCX watch-only daily log → snapshot.json -> spcx_log (one row per trading date).
     now_kst = datetime.now(KST)
+    prev_spcx = prev.get("spcx_log") if isinstance(prev.get("spcx_log"), dict) else None
+    spcx_headlines = (ai_news.get(SPCX_CODE) or {}).get("headlines") or []
+    spcx_log = build_spcx_log(prev_spcx, watchlist.get(SPCX_CODE), spcx_headlines, now_kst)
+    log(f"[info] spcx log: {spcx_log['days']} day(s) · {spcx_log['first_date']} → {spcx_log['last_date']}")
+
     as_of = now_kst.isoformat(timespec="seconds")
     snapshot: dict[str, Any] = {
         "as_of": as_of,
@@ -1012,7 +1283,15 @@ def main() -> int:
             "news_mode": "gemini" if gemini_used else "rule-based",
             "gemini_enabled": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
             "model_samples": len(y),
+            "watch_count": len(WATCH_TICKERS),
+            "watch_only": sorted(WATCH_ONLY),
+            "ma200_window": MA200_WINDOW,
+            "news_limit": NEWS_LIMIT,
+            "missing_watch": watch_missing,
+            "missing_backtest": bt_missing,
+            "missing_news": news_missing,
         },
+        "spcx_log": spcx_log,
         "ai_backtest_model": ai_model,
         "ai_backtest": ai_backtest,
         "ai_news": ai_news,
@@ -1022,8 +1301,14 @@ def main() -> int:
         json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    log(json.dumps({k: v for k, v in snapshot.items() if not k.startswith("ai_")},
+    log(json.dumps({k: v for k, v in snapshot.items()
+                    if not k.startswith("ai_") and k not in ("watchlist", "spcx_log")},
                    ensure_ascii=False, indent=2))
+    log(f"[watchlist] {len(watchlist)}/{len(WATCH_TICKERS)} tickers · "
+        f"200d above={sum(1 for v in watchlist.values() if v.get('above200') is True)} · "
+        f"below={sum(1 for v in watchlist.values() if v.get('above200') is False)} · "
+        f"n/a={[c for c, v in watchlist.items() if v.get('above200') is None]}")
+    log(f"[ai_backtest] {len(ai_backtest)} tickers scanned · SPCX excluded (watch-only)")
     for code, bt in ai_backtest.items():
         log(f"[ai_backtest] {code}: {bt.get('sample_note')} · avg {bt.get('avg_return_pct')}% · "
             f"ev {bt.get('ev_pct')}% · bucket {bt.get('default_threshold_pct')}%")

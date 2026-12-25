@@ -1,6 +1,8 @@
 /* =====================================================================
- * HAN RESEARCH · 이벤트 드리븐 실험실 — v2 데이터 시드
+ * HAN RESEARCH · 이벤트 드리븐 실험실 — v3 데이터 시드 (7섹터 43종목 + SPCX 관찰 전용)
  * · v2: AI 백테스트(실측 승률) · AI 뉴스 3줄 필터 초안은 snapshot.json(ai_backtest / ai_news)에서 자동 로드됩니다.
+ * · v3: 7섹터 TOP5 + M7 + PLTR + SPCX(관찰 전용 · 데이터 수집) 43종목 유니버스 · 섹터/200일선 추세 필터.
+ *   SPCX는 watchOnly:true — 매수 신호·유리(EV+) 계산에 섞지 않습니다.
  * ---------------------------------------------------------------------
  * · 허브 이름 변경: 아래 config의 name / mark / subtitle 세 줄만 바꾸면 됩니다.
  * · 시세·지표는 매일 07:00 KST GitHub Actions가 snapshot.json을 자동 갱신하며,
@@ -14,7 +16,7 @@ window.HAN_HUB_DATA = {
     mark: "HR",
     subtitle: "이벤트 드리븐 실험실",
     tagline: "브라우저 로컬 저장",
-    version: "v2.0",
+    version: "v3.0",
     storageKey: "han_invest_hub_v1"
   },
 
@@ -82,14 +84,73 @@ window.HAN_HUB_DATA = {
    * 초기 기준값: 2026-12-24 종가 / 52주 최고 (출처: kerndot.com · KIS 시세 조회값)
    * — 페이지를 열면 snapshot.json 자동 갱신 시세가 매칭 종목에 반영됩니다. 카드에서 직접 수정도 가능.
    * ------------------------------------------------------------------ */
+  /* 7섹터 유니버스 — 43개 고유 티커 (중복 0). 섹터 id는 위 sectors와 1:1.
+   * 초기 기준값 7종목은 2026-12-24 종가 / 52주 최고 (kerndot·KIS). 나머지는 snapshot.json 자동 갱신으로 채워집니다.
+   * SPCX(SpaceX · IPO 2026-06-12 NASDAQ)만 watchOnly:true — 관찰·데이터 수집 전용. */
   watchlist: [
-    { code: "AAPL",   name: "애플",          market: "NASDAQ", currency: "USD", price: 344.62, peak: 360.83,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
-    { code: "GOOGL",  name: "알파벳 A",       market: "NASDAQ", currency: "USD", price: 292.23, peak: 407.79,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
-    { code: "QQQ",    name: "나스닥100 ETF",  market: "NASDAQ", currency: "USD", price: 682.69, peak: 761.53,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
-    { code: "IVV",    name: "S&P500 ETF",     market: "AMEX",   currency: "USD", price: 742.29, peak: 781.94,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
-    { code: "SCHD",   name: "미국 배당 ETF",   market: "AMEX",   currency: "USD", price: 34.76,  peak: 36.09,   priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
-    { code: "005380", name: "현대차",         market: "KOSPI",  currency: "KRW", price: 326000, peak: 783000, priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
-    { code: "000270", name: "기아",           market: "KOSPI",  currency: "KRW", price: 111900, peak: 212500, priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" }
+    /* 빅테크 — M7 + 혁신(PLTR) + SPCX */
+    { code: "AAPL",   name: "애플",            market: "NASDAQ", currency: "USD", sector: "bigtech",    price: 344.62, peak: 360.83,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
+    { code: "MSFT",   name: "마이크로소프트",   market: "NASDAQ", currency: "USD", sector: "bigtech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "GOOGL",  name: "알파벳 A",         market: "NASDAQ", currency: "USD", sector: "bigtech",    price: 292.23, peak: 407.79,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
+    { code: "AMZN",   name: "아마존",           market: "NASDAQ", currency: "USD", sector: "bigtech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "META",   name: "메타",             market: "NASDAQ", currency: "USD", sector: "bigtech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "NVDA",   name: "엔비디아",         market: "NASDAQ", currency: "USD", sector: "bigtech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "TSLA",   name: "테슬라",           market: "NASDAQ", currency: "USD", sector: "bigtech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "PLTR",   name: "팔란티어",         market: "NASDAQ", currency: "USD", sector: "bigtech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "SPCX",   name: "스페이스X",        market: "NASDAQ", currency: "USD", sector: "bigtech",    watchOnly: true, ipoDate: "2026-06-12", price: null, peak: null, priceAsOf: null, priceSource: null },
+    /* 반도체/AI */
+    { code: "TSM",    name: "TSMC",             market: "NYSE",   currency: "USD", sector: "semi",       price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "AVGO",   name: "브로드컴",         market: "NASDAQ", currency: "USD", sector: "semi",       price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "AMD",    name: "AMD",              market: "NASDAQ", currency: "USD", sector: "semi",       price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "ASML",   name: "ASML",             market: "NASDAQ", currency: "USD", sector: "semi",       price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    /* 금융 */
+    { code: "JPM",    name: "JP모건",           market: "NYSE",   currency: "USD", sector: "finance",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "BRK-B",  name: "버크셔 해서웨이",  market: "NYSE",   currency: "USD", sector: "finance",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "V",      name: "비자",             market: "NYSE",   currency: "USD", sector: "finance",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "MA",     name: "마스터카드",       market: "NYSE",   currency: "USD", sector: "finance",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "GS",     name: "골드만삭스",       market: "NYSE",   currency: "USD", sector: "finance",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    /* 제약/빅파마 */
+    { code: "LLY",    name: "일라이 릴리",      market: "NYSE",   currency: "USD", sector: "pharma",     price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "NVO",    name: "노보 노디스크",    market: "NYSE",   currency: "USD", sector: "pharma",     price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "JNJ",    name: "존슨앤드존슨",     market: "NYSE",   currency: "USD", sector: "pharma",     price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "ABBV",   name: "애브비",           market: "NYSE",   currency: "USD", sector: "pharma",     price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "PFE",    name: "화이자",           market: "NYSE",   currency: "USD", sector: "pharma",     price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    /* 바이오/혁신제약 */
+    { code: "MRNA",   name: "모더나",           market: "NASDAQ", currency: "USD", sector: "biotech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "VRTX",   name: "버텍스제약",       market: "NASDAQ", currency: "USD", sector: "biotech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "REGN",   name: "리제네론",         market: "NASDAQ", currency: "USD", sector: "biotech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "GILD",   name: "길리어드 사이언스", market: "NASDAQ", currency: "USD", sector: "biotech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "BIIB",   name: "바이오젠",         market: "NASDAQ", currency: "USD", sector: "biotech",    price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    /* 소비재 */
+    { code: "COST",   name: "코스트코",         market: "NASDAQ", currency: "USD", sector: "consumer",   price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "WMT",    name: "월마트",           market: "NYSE",   currency: "USD", sector: "consumer",   price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "KO",     name: "코카콜라",         market: "NYSE",   currency: "USD", sector: "consumer",   price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "MCD",    name: "맥도날드",         market: "NYSE",   currency: "USD", sector: "consumer",   price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "NKE",    name: "나이키",           market: "NYSE",   currency: "USD", sector: "consumer",   price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    /* 산업/에너지 */
+    { code: "XOM",    name: "엑슨모빌",         market: "NYSE",   currency: "USD", sector: "industrial", price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "CVX",    name: "셰브론",           market: "NYSE",   currency: "USD", sector: "industrial", price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "CAT",    name: "캐터필러",         market: "NYSE",   currency: "USD", sector: "industrial", price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "LMT",    name: "록히드마틴",       market: "NYSE",   currency: "USD", sector: "industrial", price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    { code: "GE",     name: "GE 에어로스페이스", market: "NYSE",   currency: "USD", sector: "industrial", price: null,   peak: null,    priceAsOf: null, priceSource: null },
+    /* 지수 · 기존 KR */
+    { code: "QQQ",    name: "나스닥100 ETF",    market: "NASDAQ", currency: "USD", sector: "index",      price: 682.69, peak: 761.53,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
+    { code: "IVV",    name: "S&P500 ETF",       market: "AMEX",   currency: "USD", sector: "index",      price: 742.29, peak: 781.94,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
+    { code: "SCHD",   name: "미국 배당 ETF",     market: "AMEX",   currency: "USD", sector: "index",      price: 34.76,  peak: 36.09,   priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
+    { code: "005380", name: "현대차",           market: "KOSPI",  currency: "KRW", sector: "index",      price: 326000, peak: 783000,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" },
+    { code: "000270", name: "기아",             market: "KOSPI",  currency: "KRW", sector: "index",      price: 111900, peak: 212500,  priceAsOf: "2026-12-24", priceSource: "kerndot(KIS) 종가·52주 고점" }
+  ],
+
+  /* 섹터 필터 pills — 순서 = 화면 순서 (관찰 전용 칩은 프론트에서 watchOnly로 별도 추가) */
+  sectors: [
+    { id: "bigtech",    label: "빅테크" },
+    { id: "semi",       label: "반도체" },
+    { id: "finance",    label: "금융" },
+    { id: "pharma",     label: "제약" },
+    { id: "biotech",    label: "바이오" },
+    { id: "consumer",   label: "소비재" },
+    { id: "industrial", label: "산업·에너지" },
+    { id: "index",      label: "지수·KR" }
   ],
 
   /* 30/30/40 분할 계산기 기본값 (예산 = 실험 시드 40만 원 · 손절 기본값 −15% = 하프 켈리 목표 +30% / 손실 −15% 2:1 R/R) */
