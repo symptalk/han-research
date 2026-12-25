@@ -153,9 +153,21 @@
           <p class="hint">b = 이익% ÷ 손실% · Full Kelly f = p − (1−p) ÷ b · 적용 비중 = max(0, f) × 배수. <b>하프 켈리(0.5×)</b>가 기본이고, 자본이 커지면 <b>쿼터 켈리(0.25×)</b>로 전환합니다. 풀 켈리는 참고용입니다.</p>
         </div>
 
+        <div class="watch-bar" id="watchBar" aria-label="와치리스트 필터와 펼침">
+          <div class="wchips" id="watchChips" role="group" aria-label="와치리스트 빠른 필터">
+            <button type="button" class="wchip on" data-wf="all" aria-pressed="true">전체 <b class="num" data-wc="all">0</b></button>
+            <button type="button" class="wchip" data-wf="ev" aria-pressed="false">유리 (EV+) <b class="num" data-wc="ev">0</b></button>
+            <button type="button" class="wchip" data-wf="dip" aria-pressed="false">급락 (−15%↓) <b class="num" data-wc="dip">0</b></button>
+          </div>
+          <button type="button" class="btn btn-sm w-expand" id="watchExpandAll" aria-pressed="false">전체 펼치기</button>
+        </div>
         <div class="watch-grid" id="watchGrid"></div>
         <div class="empty" id="watchEmpty" hidden>
           <p>와치리스트가 비어 있습니다. 위에서 종목을 추가하세요.</p>
+        </div>
+        <div class="empty wfilter-empty" id="watchFilterEmpty" hidden>
+          <p id="watchFilterEmptyText">조건에 맞는 종목이 없습니다.</p>
+          <button type="button" class="btn btn-sm" id="watchFilterReset">전체 종목 보기</button>
         </div>
       </div>
 

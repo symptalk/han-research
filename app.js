@@ -241,6 +241,8 @@
 
   var state = null;
   var lastSavedAt = null;
+  /* watchlist accordion / filter UI state — in-memory only, never persisted to localStorage */
+  var watchUI = { filter: 'all', open: {} };
 
   function loadState() {
     var raw = null;
@@ -751,12 +753,57 @@
     '</details>';
   }
 
+  /* ─────────────────────────── watchlist accordion + quick filter ─────────────────────────── */
+  function isMobileView() {
+    try { return window.matchMedia('(max-width: 768px)').matches; }
+    catch (e) { return (window.innerWidth || 0) <= 768; }
+  }
+  function watchEvOf(item) {
+    var bt = aiBtOf(item.code);
+    if (!bt) return null;
+    return parseNum(bt.ev_pct);
+  }
+  function isWatchOpen(code) {
+    if (Object.prototype.hasOwnProperty.call(watchUI.open, code)) return !!watchUI.open[code];
+    if (isMobileView()) return false;
+    return code === focusCode();
+  }
+  function matchesWatchFilter(item, f) {
+    if (f === 'ev') { var ev = watchEvOf(item); return ev !== null && ev > 0; }
+    if (f === 'dip') { var dd = drawdownOf(item); return dd !== null && dd <= -15; }
+    return true;
+  }
+  function watchFilterCounts() {
+    var c = { all: state.watchlist.length, ev: 0, dip: 0 };
+    state.watchlist.forEach(function (w) {
+      if (matchesWatchFilter(w, 'ev')) c.ev++;
+      if (matchesWatchFilter(w, 'dip')) c.dip++;
+    });
+    return c;
+  }
+  function resetWatchUI() { watchUI.filter = 'all'; watchUI.open = {}; }
+
+  function watchSummaryAiHTML(item) {
+    var bt = aiBtOf(item.code);
+    var shrunk = bt ? parseNum(bt.win_rate_shrunk) : null;
+    var ev = bt ? parseNum(bt.ev_pct) : null;
+    var n = bt ? bt.n_events : null;
+    var winTitle = 'Laplace 보정 5Y 승률' + (n !== null && n !== undefined ? ' (n=' + n + ')' : '');
+    var win = '<span class="sum-pill win' + (shrunk === null ? ' muted' : '') + '" title="' + esc(winTitle) + '">보정 <b class="num">' + (shrunk === null ? '—' : fmt(shrunk, 1) + '%') + '</b></span>';
+    var evCls = ev === null ? ' muted' : (ev > 0 ? ' good' : (ev < 0 ? ' bad' : ''));
+    var evHtml = '<span class="sum-pill ev' + evCls + '" title="5Y 백테스트 기댓값 (EV)">EV <b class="num">' + (ev === null ? '—' : fmtSignedPct(ev, 1)) + '</b></span>';
+    return win + evHtml;
+  }
+
   function watchCardHTML(item) {
     var sg = signalOf(item);
     var dd = drawdownOf(item);
     var cur = item.currency;
     var dp = depthOf(dd);
     var isFocus = focusCode() === item.code && dd !== null;
+    var isOpen = isWatchOpen(item.code);
+    var hidden = !matchesWatchFilter(item, watchUI.filter);
+    var bodyId = 'wbody-' + item.code;
     var badge = item.editedAt
       ? '<span class="badge badge-ref edited" data-out="ref">수동 입력</span>'
       : (item.autoAsOf
@@ -765,42 +812,113 @@
     var seg = EVENT_TYPES.map(function (t) {
       return '<button type="button" data-act="type" data-v="' + t.key + '" class="' + (item.eventType === t.key ? 'on' : '') + '">' + t.label + '</button>';
     }).join('');
-    return '<article class="wcard ' + sg.sigCls + (isFocus ? ' is-focus' : '') + '" data-code="' + esc(item.code) + '">' +
-      '<div class="wcard-top">' +
-        '<div class="wcard-id"><span class="wcode num">' + esc(item.code) + '</span><span class="wname">' + esc(item.name) + '</span>' +
-          (item.market ? '<span class="wmeta">' + esc(item.market) + '</span>' : '') + '</div>' +
-        '<div class="wcard-tools">' + badge + '<button type="button" class="icon-btn" data-act="del" aria-label="' + esc(item.code) + ' 삭제">✕</button></div>' +
+    var ddCls = 'dd-num num' + (dp.cls ? ' ' + dp.cls : '') + (dd !== null && dd <= -15 ? ' deep' : '');
+    return '<article class="wcard ' + sg.sigCls + (isFocus ? ' is-focus' : '') + (isOpen ? ' is-open' : '') + '" data-code="' + esc(item.code) + '" data-open="' + (isOpen ? 'true' : 'false') + '"' + (hidden ? ' hidden' : '') + '>' +
+      '<div class="wsum-row">' +
+        '<button type="button" class="wsum" data-act="toggle" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + esc(bodyId) + '" aria-label="' + esc(item.code + ' ' + item.name) + ' 상세 ' + (isOpen ? '접기' : '펼치기') + '">' +
+          '<span class="wsum-id"><span class="wcode num">' + esc(item.code) + '</span><span class="wname">' + esc(item.name) + '</span>' +
+            (item.market ? '<span class="wmeta">' + esc(item.market) + '</span>' : '') + '</span>' +
+          '<span class="wsum-dd"><span class="' + ddCls + '" data-out="dd">' + (dd === null ? '—' : pct(dd)) + '</span>' +
+            '<span class="depth-tag ' + dp.cls + '" data-out="depth">' + dp.label + '</span></span>' +
+          '<span class="wsum-ai">' + watchSummaryAiHTML(item) + '</span>' +
+          '<span class="wsum-chev" aria-hidden="true">' + (isOpen ? '▴' : '▾') + '</span>' +
+        '</button>' +
+        '<button type="button" class="icon-btn wdel" data-act="del" aria-label="' + esc(item.code) + ' 삭제">✕</button>' +
       '</div>' +
-      '<div class="wcard-mid">' +
-        '<div class="wcard-dd"><span class="dd-num num' + (dd !== null && dd <= -15 ? ' deep' : '') + '" data-out="dd">' + (dd === null ? '—' : pct(dd)) + '</span>' +
-        '<span class="depth-tag ' + dp.cls + '" data-out="depth">' + dp.label + '</span>' +
-        (isFocus ? '<span class="focus-flag">최대 낙폭</span>' : '') + '</div>' +
-        '<div class="dd-meter" aria-hidden="true"><i class="dm-fill ' + dp.cls + '" data-out="ddbar" style="width:' + ddMeterPct(dd).toFixed(1) + '%"></i>' +
-          '<span class="dm-t" style="left:37.5%"></span><span class="dm-t" style="left:62.5%"></span><span class="dm-t" style="left:87.5%"></span></div>' +
-      '</div>' +
-      aiBacktestStripHTML(item) +
-      aiNewsDetailsHTML(item, isFocus) +
-      '<div class="wcard-prices">' +
-        '<label class="field"><span>현재가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="price" value="' + (item.price === null ? '' : item.price) + '" placeholder="—" aria-label="' + esc(item.code) + ' 현재가"></label>' +
-        '<label class="field"><span>고점가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="peak" value="' + (item.peak === null ? '' : item.peak) + '" placeholder="—" aria-label="' + esc(item.code) + ' 고점가"></label>' +
-      '</div>' +
-      '<div class="field"><span>악재 유형</span><div class="seg" role="group" aria-label="' + esc(item.code) + ' 악재 유형">' + seg + '</div></div>' +
-      '<div class="filters"><span class="flabel">3줄 진입 필터 · 체크 = 통과</span>' +
-        '<label class="chk"><input type="checkbox" data-f="f0"' + (item.filters[0] ? ' checked' : '') + '><span>① 1년 뒤에도 문제인가? <em>(아니오면 체크)</em></span></label>' +
-        '<label class="chk"><input type="checkbox" data-f="f1"' + (item.filters[1] ? ' checked' : '') + '><span>② 영업이익률·현금흐름 생존?</span></label>' +
-        '<label class="chk"><input type="checkbox" data-f="f2"' + (item.filters[2] ? ' checked' : '') + '><span>③ 핵심 해자 유지?</span></label>' +
-      '</div>' +
-      '<div class="wcard-foot">' +
-        '<span class="signal ' + sg.cls + '" data-out="signal">' + esc(sg.label) + '</span>' +
-        '<button type="button" class="btn btn-sm" data-act="calc">계산기로 →</button>' +
+      '<div class="wbody" id="' + esc(bodyId) + '">' +
+        '<div class="wbody-meta">' + badge + (isFocus ? '<span class="focus-flag">최대 낙폭</span>' : '') + '</div>' +
+        '<div class="wcard-mid">' +
+          '<div class="dd-meter" aria-hidden="true"><i class="dm-fill ' + dp.cls + '" data-out="ddbar" style="width:' + ddMeterPct(dd).toFixed(1) + '%"></i>' +
+            '<span class="dm-t" style="left:37.5%"></span><span class="dm-t" style="left:62.5%"></span><span class="dm-t" style="left:87.5%"></span></div>' +
+        '</div>' +
+        aiBacktestStripHTML(item) +
+        aiNewsDetailsHTML(item, isFocus) +
+        '<div class="wcard-prices">' +
+          '<label class="field"><span>현재가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="price" value="' + (item.price === null ? '' : item.price) + '" placeholder="—" aria-label="' + esc(item.code) + ' 현재가"></label>' +
+          '<label class="field"><span>고점가 <em>' + cur + '</em></span><input class="num" type="number" step="any" inputmode="decimal" data-f="peak" value="' + (item.peak === null ? '' : item.peak) + '" placeholder="—" aria-label="' + esc(item.code) + ' 고점가"></label>' +
+        '</div>' +
+        '<div class="field"><span>악재 유형</span><div class="seg" role="group" aria-label="' + esc(item.code) + ' 악재 유형">' + seg + '</div></div>' +
+        '<div class="filters"><span class="flabel">3줄 진입 필터 · 체크 = 통과</span>' +
+          '<label class="chk"><input type="checkbox" data-f="f0"' + (item.filters[0] ? ' checked' : '') + '><span>① 1년 뒤에도 문제인가? <em>(아니오면 체크)</em></span></label>' +
+          '<label class="chk"><input type="checkbox" data-f="f1"' + (item.filters[1] ? ' checked' : '') + '><span>② 영업이익률·현금흐름 생존?</span></label>' +
+          '<label class="chk"><input type="checkbox" data-f="f2"' + (item.filters[2] ? ' checked' : '') + '><span>③ 핵심 해자 유지?</span></label>' +
+        '</div>' +
+        '<div class="wcard-foot">' +
+          '<span class="signal ' + sg.cls + '" data-out="signal">' + esc(sg.label) + '</span>' +
+          '<button type="button" class="btn btn-sm" data-act="calc">계산기로 →</button>' +
+        '</div>' +
       '</div>' +
     '</article>';
+  }
+
+  function visibleWatchCards() {
+    return $$('#watchGrid .wcard').filter(function (c) { return !c.hidden; });
+  }
+  function syncExpandAllBtn() {
+    var btn = $('#watchExpandAll');
+    if (!btn) return;
+    var cards = visibleWatchCards();
+    var allOpen = cards.length > 0 && cards.every(function (c) { return c.classList.contains('is-open'); });
+    btn.textContent = allOpen ? '전체 접기' : '전체 펼치기';
+    btn.setAttribute('aria-pressed', allOpen ? 'true' : 'false');
+    btn.disabled = cards.length === 0;
+  }
+  function updateFilterChips() {
+    var c = watchFilterCounts();
+    $$('#watchChips [data-wf]').forEach(function (b) {
+      var on = watchUI.filter === b.dataset.wf;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var n = $('[data-wc]', b);
+      if (n) n.textContent = String(c[b.dataset.wf] || 0);
+    });
+  }
+  function applyWatchFilter() {
+    var grid = $('#watchGrid');
+    if (!grid) return;
+    var shown = 0;
+    $$('.wcard', grid).forEach(function (card) {
+      var item = findWatch(card.dataset.code);
+      var hide = !item || !matchesWatchFilter(item, watchUI.filter);
+      card.hidden = hide;
+      if (!hide) shown++;
+    });
+    updateFilterChips();
+    var empty = $('#watchFilterEmpty');
+    if (empty) {
+      var noMatch = state.watchlist.length > 0 && shown === 0;
+      empty.hidden = !noMatch;
+      if (noMatch) {
+        var label = watchUI.filter === 'ev' ? '유리 (EV+)' : (watchUI.filter === 'dip' ? '급락 (−15%↓)' : '전체');
+        var t = $('#watchFilterEmptyText');
+        if (t) t.textContent = '「' + label + '」 조건에 맞는 종목이 ' + state.watchlist.length + '개 중 없습니다.';
+      }
+    }
+    syncExpandAllBtn();
+  }
+  function setCardOpen(card, open) {
+    if (!card) return;
+    var code = card.dataset.code;
+    open = !!open;
+    watchUI.open[code] = open;
+    card.classList.toggle('is-open', open);
+    card.dataset.open = open ? 'true' : 'false';
+    var sum = $('.wsum', card);
+    if (sum) {
+      var item = findWatch(code);
+      sum.setAttribute('aria-expanded', open ? 'true' : 'false');
+      sum.setAttribute('aria-label', code + (item ? ' ' + item.name : '') + ' 상세 ' + (open ? '접기' : '펼치기'));
+    }
+    var chev = $('.wsum-chev', card);
+    if (chev) chev.textContent = open ? '▴' : '▾';
+    syncExpandAllBtn();
   }
 
   function renderWatchlist() {
     var grid = $('#watchGrid');
     grid.innerHTML = state.watchlist.map(watchCardHTML).join('');
     $('#watchEmpty').hidden = state.watchlist.length > 0;
+    applyWatchFilter();
     renderAiFocus();
   }
 
@@ -809,13 +927,13 @@
     if (!item) return;
     var dd = drawdownOf(item);
     var sg = signalOf(item);
-    cardEl.className = 'wcard ' + sg.sigCls + (cardEl.classList.contains('is-focus') ? ' is-focus' : '');
-
-    var ddEl = $('[data-out="dd"]', cardEl);
-    ddEl.textContent = dd === null ? '—' : pct(dd);
-    ddEl.classList.toggle('deep', dd !== null && dd <= -15);
+    cardEl.className = 'wcard ' + sg.sigCls + (cardEl.classList.contains('is-focus') ? ' is-focus' : '') + (cardEl.classList.contains('is-open') ? ' is-open' : '');
 
     var dp = depthOf(dd);
+    var ddEl = $('[data-out="dd"]', cardEl);
+    ddEl.textContent = dd === null ? '—' : pct(dd);
+    ddEl.className = 'dd-num num' + (dp.cls ? ' ' + dp.cls : '') + (dd !== null && dd <= -15 ? ' deep' : '');
+
     var dpEl = $('[data-out="depth"]', cardEl);
     dpEl.textContent = dp.label;
     dpEl.className = 'depth-tag ' + dp.cls;
@@ -835,6 +953,7 @@
     else if (item.autoAsOf) { refEl.textContent = '자동 갱신 ' + item.autoAsOf; refEl.className = 'badge badge-auto'; refEl.title = item.priceSource || ''; }
     else { refEl.textContent = '참고 ' + ((item.priceAsOf || '').slice(5) || '—'); refEl.className = 'badge badge-ref'; refEl.title = item.priceSource || ''; }
 
+    updateFilterChips();
     renderAiFocus();
   }
 
@@ -1588,7 +1707,7 @@
           throw new Error('HAN INVEST HUB 백업 형식이 아니에요');
         }
         state = hydrate(raw);
-        saveNow(); renderAll(true);
+        saveNow(); resetWatchUI(); renderAll(true);
         showToast('JSON 백업을 불러왔어요');
       } catch (err) {
         showToast('가져오기 실패: ' + err.message, 'err');
@@ -1605,7 +1724,7 @@
     }).then(function (ok) {
       if (!ok) return;
       try { localStorage.removeItem(KEY); } catch (e) {}
-      state = freshState(); saveNow(); renderAll(true);
+      state = freshState(); saveNow(); resetWatchUI(); renderAll(true);
       showToast('초기값으로 되돌렸어요');
     });
   }
@@ -1680,8 +1799,10 @@
         var code = focusCode();
         if (!code) return;
         setTab('dip', { hash: false, noScroll: true });
+        if (watchUI.filter !== 'all') { watchUI.filter = 'all'; applyWatchFilter(); }
         var card = $$('.wcard').filter(function (c) { return c.dataset.code === code; })[0];
         if (!card) return;
+        setCardOpen(card, true);
         var det = $('details.wnews', card);
         if (det) det.open = true;
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1691,6 +1812,26 @@
         setTimeout(function () { card.classList.remove('focus-flash'); }, 2400);
       });
     }
+
+    // watchlist quick filter chips + expand all
+    var chips = $('#watchChips');
+    if (chips) chips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wf]');
+      if (!b) return;
+      watchUI.filter = b.dataset.wf;
+      applyWatchFilter();
+    });
+    var expandAllBtn = $('#watchExpandAll');
+    if (expandAllBtn) expandAllBtn.addEventListener('click', function () {
+      var cards = visibleWatchCards();
+      var allOpen = cards.length > 0 && cards.every(function (c) { return c.classList.contains('is-open'); });
+      cards.forEach(function (c) { setCardOpen(c, !allOpen); });
+    });
+    var filterReset = $('#watchFilterReset');
+    if (filterReset) filterReset.addEventListener('click', function () {
+      watchUI.filter = 'all';
+      applyWatchFilter();
+    });
 
     // crisis inputs
     $('#crisisInputs').addEventListener('input', function (e) {
@@ -1751,6 +1892,8 @@
       if (f === 'f0' || f === 'f1' || f === 'f2') {
         item.filters[Number(f[1])] = !!el.checked;
         saveNow(); updateWatchOutputs(card);
+      } else if (f === 'price' || f === 'peak') {
+        applyWatchFilter();
       }
     });
     grid.addEventListener('click', function (e) {
@@ -1760,6 +1903,10 @@
       if (!act) return;
       var item = findWatch(card.dataset.code);
       if (!item) return;
+      if (act.dataset.act === 'toggle') {
+        setCardOpen(card, !card.classList.contains('is-open'));
+        return;
+      }
       if (act.dataset.act === 'type') {
         item.eventType = act.dataset.v;
         $$('.seg button', card).forEach(function (b) { b.classList.toggle('on', b.dataset.v === item.eventType); });
@@ -1772,6 +1919,7 @@
         }).then(function (ok) {
           if (!ok) return;
           state.watchlist = state.watchlist.filter(function (w) { return w.code !== item.code; });
+          delete watchUI.open[item.code];
           if (state.calc.ticker === item.code) {
             var first = state.watchlist[0];
             state.calc.ticker = first ? first.code : null;
@@ -1818,6 +1966,8 @@
         price: null, peak: null, priceAsOf: null, priceSource: null, eventType: 'review', filters: [false, false, false], editedAt: null
       });
       if (!state.calc.ticker) { state.calc.ticker = code; state.calc.peak = null; }
+      watchUI.filter = 'all';
+      watchUI.open[code] = true;
       saveNow();
       $('#addCode').value = ''; $('#addName').value = '';
       renderWatchlist(); syncCalcInputs(); renderCalc();
