@@ -1,5 +1,6 @@
 /* =====================================================================
- * HAN RESEARCH · 이벤트 드리븐 실험실 — v1 데이터 시드
+ * HAN RESEARCH · 이벤트 드리븐 실험실 — v2 데이터 시드
+ * · v2: AI 백테스트(실측 승률) · AI 뉴스 3줄 필터 초안은 snapshot.json(ai_backtest / ai_news)에서 자동 로드됩니다.
  * ---------------------------------------------------------------------
  * · 허브 이름 변경: 아래 config의 name / mark / subtitle 세 줄만 바꾸면 됩니다.
  * · 시세·지표는 매일 07:00 KST GitHub Actions가 snapshot.json을 자동 갱신하며,
@@ -13,7 +14,7 @@ window.HAN_HUB_DATA = {
     mark: "HR",
     subtitle: "이벤트 드리븐 실험실",
     tagline: "브라우저 로컬 저장",
-    version: "v1.0",
+    version: "v2.0",
     storageKey: "han_invest_hub_v1"
   },
 
