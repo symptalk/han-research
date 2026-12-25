@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-25T17:29:38+09:00",
+  "as_of": "2026-12-25T17:37:03+09:00",
   "source": "Yahoo Finance (yfinance) · Frankfurter fallback",
   "values": {
     "us10y": 5.03,
@@ -75,7 +75,7 @@
     }
   },
   "ai_meta": {
-    "generated_at": "2026-12-25T17:29:38+09:00",
+    "generated_at": "2026-12-25T17:37:03+09:00",
     "backtest_window": "5y",
     "backtest_rule": "−15/−20/−25% 진입 · +30%/−15% · 최대180일 · 동시터치 시 손절 처리",
     "smoothed_win_rate": "(wins+1)/(n+2) · Laplace prior 50%",
@@ -1731,7 +1731,7 @@
         "temporary": 0,
         "neutral": 5
       },
-      "as_of": "2026-12-25T17:29:37+09:00",
+      "as_of": "2026-12-25T17:37:01+09:00",
       "headline_count": 5
     },
     "GOOGL": {
@@ -1791,7 +1791,7 @@
         "temporary": 0,
         "neutral": 5
       },
-      "as_of": "2026-12-25T17:29:37+09:00",
+      "as_of": "2026-12-25T17:37:01+09:00",
       "headline_count": 5
     },
     "QQQ": {
@@ -1851,7 +1851,7 @@
         "temporary": 0,
         "neutral": 5
       },
-      "as_of": "2026-12-25T17:29:37+09:00",
+      "as_of": "2026-12-25T17:37:01+09:00",
       "headline_count": 5
     },
     "IVV": {
@@ -1911,7 +1911,7 @@
         "temporary": 0,
         "neutral": 5
       },
-      "as_of": "2026-12-25T17:29:37+09:00",
+      "as_of": "2026-12-25T17:37:02+09:00",
       "headline_count": 5
     },
     "SCHD": {
@@ -1971,7 +1971,7 @@
         "temporary": 0,
         "neutral": 5
       },
-      "as_of": "2026-12-25T17:29:37+09:00",
+      "as_of": "2026-12-25T17:37:02+09:00",
       "headline_count": 5
     },
     "005380": {
@@ -2031,7 +2031,7 @@
         "temporary": 0,
         "neutral": 5
       },
-      "as_of": "2026-12-25T17:29:38+09:00",
+      "as_of": "2026-12-25T17:37:02+09:00",
       "headline_count": 5
     },
     "000270": {
@@ -2091,7 +2091,7 @@
         "temporary": 0,
         "neutral": 5
       },
-      "as_of": "2026-12-25T17:29:38+09:00",
+      "as_of": "2026-12-25T17:37:03+09:00",
       "headline_count": 5
     }
   }
