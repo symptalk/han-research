@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-26T07:38:19+09:00",
+  "as_of": "2026-12-27T07:31:44+09:00",
   "source": "Yahoo Finance (yfinance) · Frankfurter fallback",
   "values": {
     "us10y": 5.03,
@@ -497,7 +497,7 @@
   "field_dates": {
     "us10y": "2026-12-24",
     "dxy": "2026-12-24",
-    "usdkrw": "2026-12-25",
+    "usdkrw": "2026-12-26",
     "ndx_dev": "2026-12-24",
     "spx_dd": "2026-12-24",
     "vix": "2026-12-24"
@@ -514,7 +514,7 @@
     }
   },
   "ai_meta": {
-    "generated_at": "2026-12-26T07:38:19+09:00",
+    "generated_at": "2026-12-27T07:31:44+09:00",
     "backtest_window": "5y",
     "backtest_rule": "−15/−20/−25% 진입 · +30%/−15% · 최대180일 · 동시터치 시 손절 처리",
     "smoothed_win_rate": "(wins+1)/(n+2) · Laplace prior 50%",
@@ -540,7 +540,7 @@
     "target_years": 5,
     "note": "관찰 전용 — 매수 신호·유리(EV+) 계산에서 제외. 매일 종가·낙폭·헤드라인 1행씩 누적(같은 날짜는 덮어씀).",
     "source": "Yahoo Finance (yfinance) daily close",
-    "updated_at": "2026-12-26T07:38:19+09:00",
+    "updated_at": "2026-12-27T07:31:44+09:00",
     "days": 1,
     "first_date": "2026-12-24",
     "last_date": "2026-12-24",
@@ -552,9 +552,9 @@
         "drawdown_pct": -31.24,
         "ma200_dev_pct": null,
         "headlines": [
-          "Dell Is the Real Winner in SpaceX’s Reported $250 Billion Nvidia Order",
-          "Rocket Lab Closed Early and Still Bleeds—Why I Can’t Stop Buying a SpaceX Rival at Fire-Sale Prices",
-          "Bloom Energy Is Up 144% This Year as Jefferies Calls SpaceX a Key Power Catalyst. Can BE Stock Hit $250 in 2027?"
+          "4 Unstoppable Growth Stocks I'm Buying Right Now for 2027",
+          "SpaceX Is Worth $2 Trillion but Isn't in the S&P 500. Here's What It Needs to Get In.",
+          "This Space Stock Could Turn $10,000 Into $100,000 -- if 1 Thing Goes Right"
         ]
       }
     ]
@@ -11334,7 +11334,7 @@
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Billionaire George Soros’ Fund Increased Its Stake in One Magnificent Seven Stoc\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Apple and Warren Buffett's Berkshire Hathaway were the AI trade's best hedges in\" (Yahoo Finance, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11342,26 +11342,26 @@
       },
       "headlines": [
         {
-          "title": "Billionaire George Soros’ Fund Increased Its Stake in One Magnificent Seven Stock by 596% While Cutting Another by 26%",
+          "title": "Apple and Warren Buffett's Berkshire Hathaway were the AI trade's best hedges in 2026: Chart of the Day",
+          "publisher": "Yahoo Finance",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/article/apple-and-warren-buffetts-berkshire-hathaway-were-the-ai-trades-best-hedges-in-2026-chart-of-the-day-140000019.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. Here's Why That's a Superpower.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/taiwan-semiconductor-tsmc-makes-chips-for-nvidia-amd-apple-and-broadcom-here-s-why-that-s-a-superpower/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields About 3% and Has Averaged Nearly 13% a Year Since 2016",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/billionaire-george-soros-fund-increased-its-stake-in-one-magnificent-seven-stock-by-596-while-cutting-another-by-26/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Elon Musk Tops The List Of CEOs Companies Can Least Afford To Lose. Here Are The Others.",
-          "publisher": "International Business Times",
-          "date": "2026-12-25",
-          "url": "https://www.ibtimes.com/ceo-departure-market-value-risk-study-3811076",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "This Week In Cloud AI - Securing AI: CoreWeave Partners With Bastille For Data Protection",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/technology/ai/articles/week-cloud-ai-securing-ai-123748440.html",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/etf/2026/12/26/schd-doesnt-own-apple-or-nvidia-fidelitys-high-dividend-etf-owns-both-yields-about-3-and-has-averaged-nearly-13-a-year-since-2016/",
           "tag": "neutral",
           "matched": []
         }
@@ -11371,14 +11371,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "MSFT": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Is Microsoft (MSFT) Fully Valued Following Its Bosch AI Partnership?\" (Simply Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"He Swears He’ll Never Give an AI Company a Dime. His $900,000 401(k) Just Bought\" (24/7 Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11386,26 +11386,26 @@
       },
       "headlines": [
         {
-          "title": "Is Microsoft (MSFT) Fully Valued Following Its Bosch AI Partnership?",
+          "title": "He Swears He’ll Never Give an AI Company a Dime. His $900,000 401(k) Just Bought One Without Asking Him, and the Wrong Way Out Comes With a $120,600 Tax Bill",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/personal-finance/2026/12/26/he-swears-hell-never-give-an-ai-company-a-dime-his-900000-401k-just-bought-one-without-asking-him/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields About 3% and Has Averaged Nearly 13% a Year Since 2016",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/etf/2026/12/26/schd-doesnt-own-apple-or-nvidia-fidelitys-high-dividend-etf-owns-both-yields-about-3-and-has-averaged-nearly-13-a-year-since-2016/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Paychex (PAYX) Brings WISE Workforce Intelligence Into More Everyday AI Tools",
           "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/microsoft-msft-fully-valued-following-190740239.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Hold AMD Near $480: Export Headlines Keep Volatility High—Here’s What I Need to See to Add More",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/hold-amd-near-480-export-headlines-keep-volatility-high-heres-what-i-need-to-see-to-add-more/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "VIG Pays Quarterly. WisdomTree’s $16 Billion Dividend Growth ETF Pays Every Month and Has Averaged About 12.5% a Year Since 2013",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/etf/2026/12/25/vig-pays-quarterly-wisdomtrees-16-billion-dividend-growth-etf-pays-every-month-and-has-averaged-about-12-5-a-year-since-2013/",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/technology/ai/articles/paychex-payx-brings-wise-workforce-170855207.html",
           "tag": "neutral",
           "matched": []
         }
@@ -11415,14 +11415,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "GOOGL": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Michael Burry is buying a chip supplier to Google\" (TheStreet, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"He Swears He’ll Never Give an AI Company a Dime. His $900,000 401(k) Just Bought\" (24/7 Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11430,26 +11430,26 @@
       },
       "headlines": [
         {
-          "title": "Michael Burry is buying a chip supplier to Google",
-          "publisher": "TheStreet",
-          "date": "2026-12-25",
-          "url": "https://www.thestreet.com/investing/michael-burry-buying-broadcom-google-chip-supplier",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Forget Alphabet: Berkshire Hathaway's Biggest AI Opportunity Might Be Hiding in Plain Sight",
-          "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/forget-alphabet-berkshire-hathaway-s-biggest-ai-opportunity-might-be-hiding-in-plain-sight/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Prediction: This Stock Could Double by the End of 2027",
+          "title": "He Swears He’ll Never Give an AI Company a Dime. His $900,000 401(k) Just Bought One Without Asking Him, and the Wrong Way Out Comes With a $120,600 Tax Bill",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/prediction-this-stock-could-double-by-the-end-of-2027/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/personal-finance/2026/12/26/he-swears-hell-never-give-an-ai-company-a-dime-his-900000-401k-just-bought-one-without-asking-him/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Tesla Got a Cybercab “Out to a Regular Person Before 2027,” and Bears Lost a Talking Point",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/tesla-got-a-cybercab-out-to-a-regular-person-before-2027-and-bears-lost-a-talking-point?ref=yahoofinance&tlnk=yf-261226-wpf4m6gv",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Alphabet vs. Apple: Which Warren Buffett Stock Is the Better Buy for 2027?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/alphabet-vs-apple-which-warren-buffett-stock-is-the-better-buy-for-2027/",
           "tag": "neutral",
           "matched": []
         }
@@ -11459,14 +11459,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "AMZN": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Amazon.com (AMZN) Cancels $45 Million Sam Altman Biopic\" (Simply Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Should Joint Employer Ruling Require Action From Amazon (AMZN) Investors?\" (Simply Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11474,26 +11474,26 @@
       },
       "headlines": [
         {
-          "title": "Amazon.com (AMZN) Cancels $45 Million Sam Altman Biopic",
+          "title": "Should Joint Employer Ruling Require Action From Amazon (AMZN) Investors?",
           "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/technology/ai/articles/amazon-com-amzn-cancels-45-220707874.html",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/joint-employer-ruling-require-action-170831090.html",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "“The Bulk Power Overhang Is Over”: Why Generac Stock Keeps Surging",
+          "title": "UPS Pays $5.4 Billion in Dividends and Just Ordered 20 Boeing 777s. Can Its Cash Cover Both?",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/ups-pays-5-4-billion-in-dividends-and-just-ordered-20-boeing-777s-can-its-cash-cover-both?ref=yahoofinance&tlnk=yf-261226-xcj76g5q",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "The Calculator Company Is Beating Every Magnificent Seven Stock in 2026",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/the-bulk-power-overhang-is-over-why-generac-stock-keeps-surging/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "ServiceNow vs. Palantir: Which AI Software Stock Is a Better Investment for 2027?",
-          "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/coverage/better-buy/2026/12/25/servicenow-vs-palantir-which-ai-software-stock-is-a-better-investment-for-2027/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/the-calculator-company-is-beating-every-magnificent-seven-stock-in-2026/",
           "tag": "neutral",
           "matched": []
         }
@@ -11503,14 +11503,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "META": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Billionaire George Soros’ Fund Increased Its Stake in One Magnificent Seven Stoc\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Oracle's tempting stock price hides $5 billion question\" (TheStreet, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11518,26 +11518,26 @@
       },
       "headlines": [
         {
-          "title": "Billionaire George Soros’ Fund Increased Its Stake in One Magnificent Seven Stock by 596% While Cutting Another by 26%",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/billionaire-george-soros-fund-increased-its-stake-in-one-magnificent-seven-stock-by-596-while-cutting-another-by-26/",
+          "title": "Oracle's tempting stock price hides $5 billion question",
+          "publisher": "TheStreet",
+          "date": "2026-12-26",
+          "url": "https://www.thestreet.com/investing/stocks/oracles-tempting-stock-price-hides-5-billion-question",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Hold AMD Near $480: Export Headlines Keep Volatility High—Here’s What I Need to See to Add More",
+          "title": "He Swears He’ll Never Give an AI Company a Dime. His $900,000 401(k) Just Bought One Without Asking Him, and the Wrong Way Out Comes With a $120,600 Tax Bill",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/hold-amd-near-480-export-headlines-keep-volatility-high-heres-what-i-need-to-see-to-add-more/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/personal-finance/2026/12/26/he-swears-hell-never-give-an-ai-company-a-dime-his-900000-401k-just-bought-one-without-asking-him/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Prediction: This Stock Could Double by the End of 2027",
+          "title": "The Calculator Company Is Beating Every Magnificent Seven Stock in 2026",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/prediction-this-stock-could-double-by-the-end-of-2027/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/the-calculator-company-is-beating-every-magnificent-seven-stock-in-2026/",
           "tag": "neutral",
           "matched": []
         }
@@ -11547,14 +11547,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "NVDA": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"My Christmas message to investors: Jensen Huang isn't your investment strategy\" (Yahoo Finance, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Micron Stock Is Up More Than 160% in 2026. Should You Wait Until January to Sell\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11562,26 +11562,26 @@
       },
       "headlines": [
         {
-          "title": "My Christmas message to investors: Jensen Huang isn't your investment strategy",
-          "publisher": "Yahoo Finance",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/article/my-christmas-message-to-investors-jensen-huang-isnt-your-investment-strategy-140000647.html",
+          "title": "Micron Stock Is Up More Than 160% in 2026. Should You Wait Until January to Sell?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/micron-stock-is-up-more-than-160-in-2026-should-you-wait-until-january-to-sell/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Prediction: This Will Be the Top-Performing \"Magnificent Seven\" Stock in 2027 (Hint: It's Not Nvidia)",
+          "title": "If I Were in My 50s, These 3 Dividend Kings Would Be the Core of My Portfolio",
           "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/prediction-this-will-be-the-top-performing-magnificent-seven-stock-in-2027-hint-its-not-nvidia/",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/if-i-were-in-my-50s-these-3-dividend-kings-would-be-the-core-of-my-portfolio/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "If You Invest $300 a Month in the Vanguard Morningstar Growth ETF Starting in January 2027, Here's What History Says You Could Have in 25 Years",
+          "title": "Michael Burry Sold His Nvidia Stake Within a Week, and He’s Building a New Position in This AI Chip Stock Instead",
           "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/if-invest-usd300-month-in-vanguard-morningstar-growth-etf-in-january-2027-what-history-says-have-25-years/",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/michael-burry-sold-his-nvidia-stake-within-a-week-and-hes-building-a-new-in-this-ai-chip-stock-instead/",
           "tag": "neutral",
           "matched": []
         }
@@ -11591,14 +11591,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "TSLA": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Tesla's new $29,990 car comes with an expensive catch\" (TheStreet, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Truckers have been waiting for electric semis. Now Tesla’s are ready to roll.\" (Washington Post, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11606,26 +11606,26 @@
       },
       "headlines": [
         {
-          "title": "Tesla's new $29,990 car comes with an expensive catch",
-          "publisher": "TheStreet",
-          "date": "2026-12-25",
-          "url": "https://www.thestreet.com/automotive/tesla-29990-cybercab-monthly-subscription-cost-geographic-restrictions",
+          "title": "Truckers have been waiting for electric semis. Now Tesla’s are ready to roll.",
+          "publisher": "Washington Post",
+          "date": "2026-12-26",
+          "url": "https://washingtonpost.com/technology/2026/12/22/elon-musk-is-ready-transform-trucking-will-it-work/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "‘Tesla FSD Is Mindblowing,’ Says Elon Musk, Who Also Floated 200 MPGe for Cybercab. Tesla Has Jumped 8% in a Week",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/tesla-fsd-is-mindblowing-says-elon-musk-who-also-floated-200-mpge-for-cybercab-tesla-has-jumped-8-in-a-week/",
+          "title": "Tesla Got a Cybercab “Out to a Regular Person Before 2027,” and Bears Lost a Talking Point",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/tesla-got-a-cybercab-out-to-a-regular-person-before-2027-and-bears-lost-a-talking-point?ref=yahoofinance&tlnk=yf-261226-wpf4m6gv",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "GM Is About to Beat Tesla Stock Two Years in a Row for the First Time Since Its 2010 IPO",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/gm-is-about-to-beat-tesla-stock-two-years-in-a-row-for-the-first-time-since-its-2010-ipo/",
+          "title": "Robotaxis Will Need a 'Major Real Estate Build-Out,' Uber's President Says. Few Manhattan Sites Could Charge 500 at Once",
+          "publisher": "Benzinga",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/real-estate/articles/robotaxis-major-real-estate-build-170006326.html",
           "tag": "neutral",
           "matched": []
         }
@@ -11635,14 +11635,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "PLTR": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Michael Burry is buying a chip supplier to Google\" (TheStreet, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Okta vs. Palantir Technologies: Which Infrastructure Software Stock Is a Better \" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11650,26 +11650,26 @@
       },
       "headlines": [
         {
-          "title": "Michael Burry is buying a chip supplier to Google",
-          "publisher": "TheStreet",
-          "date": "2026-12-25",
-          "url": "https://www.thestreet.com/investing/michael-burry-buying-broadcom-google-chip-supplier",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "ServiceNow vs. Palantir: Which AI Software Stock Is a Better Investment for 2027?",
+          "title": "Okta vs. Palantir Technologies: Which Infrastructure Software Stock Is a Better Buy for 2027?",
           "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/coverage/better-buy/2026/12/25/servicenow-vs-palantir-which-ai-software-stock-is-a-better-investment-for-2027/",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/coverage/better-buy/2026/12/26/okta-vs-palantir-technologies-which-infrastructure-software-stock-is-a-better-buy-for-2027/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "PD or PLTR: Which Is the Better Value Stock Right Now?",
-          "publisher": "Zacks",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/pd-pltr-better-value-stock-154003746.html",
+          "title": "Michael Dell Wins CEO of the Year. The Last Winner’s Stock Fell 47%",
+          "publisher": "BeInCrypto",
+          "date": "2026-12-26",
+          "url": "https://beincrypto.com/michael-dell-ceo-of-the-year/?utm_source=yahoo&utm_medium=syndication",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Opinion: The Street Is “Massively Mispricing” Microsoft’s 2027 Growth, per Dan Niles. Time to Buy?",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/opinion-the-street-is-massively-mispricing-microsofts-2027-growth-per-dan-niles-time-to-buy?ref=yahoofinance&tlnk=yf-261226-3284fmj9",
           "tag": "neutral",
           "matched": []
         }
@@ -11679,14 +11679,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "SPCX": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Dell Is the Real Winner in SpaceX’s Reported $250 Billion Nvidia Order\" (TIKR, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"4 Unstoppable Growth Stocks I'm Buying Right Now for 2027\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11694,26 +11694,26 @@
       },
       "headlines": [
         {
-          "title": "Dell Is the Real Winner in SpaceX’s Reported $250 Billion Nvidia Order",
-          "publisher": "TIKR",
-          "date": "2026-12-25",
-          "url": "https://www.tikr.com/blog/dell-is-the-real-winner-in-spacexs-reported-250-billion-nvidia-order?ref=yahoofinance&tlnk=yf-261225-wh23xgr5",
+          "title": "4 Unstoppable Growth Stocks I'm Buying Right Now for 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/4-unstoppable-growth-stocks-im-buying-right-now-for-2027/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Rocket Lab Closed Early and Still Bleeds—Why I Can’t Stop Buying a SpaceX Rival at Fire-Sale Prices",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/rocket-lab-closed-early-and-still-bleeds-why-i-cant-stop-buying-a-spacex-rival-at-fire-sale-prices/",
+          "title": "SpaceX Is Worth $2 Trillion but Isn't in the S&P 500. Here's What It Needs to Get In.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/spacex-worth-usd2-trillion-isn-t-in-sp-500-what-it-needs-to-get-in/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Bloom Energy Is Up 144% This Year as Jefferies Calls SpaceX a Key Power Catalyst. Can BE Stock Hit $250 in 2027?",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/bloom-energy-is-up-144-this-year-as-jefferies-calls-spacex-a-key-power-catalyst-can-be-stock-hit-250-in-2027/",
+          "title": "This Space Stock Could Turn $10,000 Into $100,000 -- if 1 Thing Goes Right",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/space-stock-turn-10000-into-100000-if-1-thing-goes-right-spacex/",
           "tag": "neutral",
           "matched": []
         }
@@ -11723,14 +11723,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "TSM": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"‘We’re Essentially Going to Be Renting the Product,’ Says Jensen Huang. NVIDIA I\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. He\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11738,26 +11738,26 @@
       },
       "headlines": [
         {
-          "title": "‘We’re Essentially Going to Be Renting the Product,’ Says Jensen Huang. NVIDIA Is Up 15% in a Week. Here’s What It Means for a 65-Year-Old With $150,000 in NVDA",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/were-essentially-going-to-be-renting-the-product-says-jensen-huang-nvidia-is-up-15-in-a-week-heres-what-it-means-for-a-65-year-old-with-150000-in-nvda/",
+          "title": "Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. Here's Why That's a Superpower.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/taiwan-semiconductor-tsmc-makes-chips-for-nvidia-amd-apple-and-broadcom-here-s-why-that-s-a-superpower/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Taiwan Semiconductor (TSM) Stock Makes a Statistical Case for a Comeback",
-          "publisher": "Barchart",
-          "date": "2026-12-25",
-          "url": "https://www.barchart.com/story/news/9437767/taiwan-semiconductor-tsm-stock-makes-a-statistical-case-for-a-comeback",
+          "title": "Apple “Will Get Consumer AI Right,” per Josh Brown. Mark Gurman Says It Can’t Catch Up. Who’s Right?",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/apple-will-get-consumer-ai-right-per-josh-brown-mark-gurman-says-it-cant-catch-up-whos-right?ref=yahoofinance&tlnk=yf-261226-3wrxp6x8",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "5 Best Long-Term Stocks To Buy According to English Capital Management",
-          "publisher": "Insider Monkey",
+          "title": "3 AI Chip Stocks to Watch After the $250 Billion Nvidia Demand Report",
+          "publisher": "Simply Wall St.",
           "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/5-best-long-term-stocks-034302708.html",
+          "url": "https://finance.yahoo.com/technology/ai/articles/3-ai-chip-stocks-watch-200945838.html",
           "tag": "neutral",
           "matched": []
         }
@@ -11767,14 +11767,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "AVGO": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Should AI Chip Growth Require Action From Broadcom (AVGO) Investors?\" (Simply Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. He\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11782,26 +11782,26 @@
       },
       "headlines": [
         {
-          "title": "Should AI Chip Growth Require Action From Broadcom (AVGO) Investors?",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/technology/ai/articles/ai-chip-growth-require-action-220749950.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "The 3 Best Stocks to Buy Before the New Year",
+          "title": "Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. Here's Why That's a Superpower.",
           "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/the-3-best-stocks-to-buy-before-the-new-year/",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/taiwan-semiconductor-tsmc-makes-chips-for-nvidia-amd-apple-and-broadcom-here-s-why-that-s-a-superpower/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Michael Burry is buying a chip supplier to Google",
-          "publisher": "TheStreet",
-          "date": "2026-12-25",
-          "url": "https://www.thestreet.com/investing/michael-burry-buying-broadcom-google-chip-supplier",
+          "title": "Broadcom's Dividend Keeps Growing. Is It the Best AI Income Stock?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/broadcoms-dividend-keeps-growing-is-it-the-best-ai-income-stock/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Opinion: Semis Are “the Area That Could See More Buybacks” This Year. Nvidia and Broadcom Holders Should Collect",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/opinion-semis-are-the-area-that-could-see-more-buybacks-this-year-nvidia-and-broadcom-holders-should-collect?ref=yahoofinance&tlnk=yf-261226-wc7j4496",
           "tag": "neutral",
           "matched": []
         }
@@ -11811,14 +11811,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "AMD": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Hold AMD Near $480: Export Headlines Keep Volatility High—Here’s What I Need to \" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. He\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11826,26 +11826,26 @@
       },
       "headlines": [
         {
-          "title": "Hold AMD Near $480: Export Headlines Keep Volatility High—Here’s What I Need to See to Add More",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/hold-amd-near-480-export-headlines-keep-volatility-high-heres-what-i-need-to-see-to-add-more/",
+          "title": "Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. Here's Why That's a Superpower.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/taiwan-semiconductor-tsmc-makes-chips-for-nvidia-amd-apple-and-broadcom-here-s-why-that-s-a-superpower/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "‘We’re Essentially Going to Be Renting the Product,’ Says Jensen Huang. NVIDIA Is Up 15% in a Week. Here’s What It Means for a 65-Year-Old With $150,000 in NVDA",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/were-essentially-going-to-be-renting-the-product-says-jensen-huang-nvidia-is-up-15-in-a-week-heres-what-it-means-for-a-65-year-old-with-150000-in-nvda/",
+          "title": "Amazon's Chip Business Is Becoming a Moat of Its Own",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/amazon-s-chip-business-is-becoming-a-moat-of-its-own/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "$10,000 in AMD Became $22,460 in 2026. The Same in Nvidia Is $7,600",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/10000-in-amd-became-22460-in-2026-the-same-in-nvidia-is-7600/",
+          "title": "Oracle’s Cash Burn Ends Within “Another 10 Months,” per Jim Lebenthal. Michael Burry Thinks It Could Fail. Who’s Right?",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/oracles-cash-burn-ends-within-another-10-months-per-jim-lebenthal-michael-burry-thinks-it-could-fail-whos-right?ref=yahoofinance&tlnk=yf-261226-27j3r9v7",
           "tag": "neutral",
           "matched": []
         }
@@ -11855,7 +11855,7 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "ASML": {
@@ -11869,6 +11869,14 @@
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Trump Won’t Veto Congress’s AI Chip Bill. Now China Is Warning of Economic “Chaos.”",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/trump-wont-veto-congresss-ai-chip-bill-now-china-is-warning-of-economic-chaos/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Cramer Hates the Setup, Washington Wants Rules, and I’m Still Buying ASML on Red Days",
           "publisher": "24/7 Wall St.",
@@ -11886,14 +11894,6 @@
           "matched": [
             "shortage"
           ]
-        },
-        {
-          "title": "“I’m Going to Sign It”: Trump Folds on the China Chip Bill He Said Was Crashing Chip Stocks",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/im-going-to-sign-it-trump-folds-on-the-china-chip-bill-he-said-was-crashing-chip-stocks/",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -11901,14 +11901,14 @@
         "temporary": 1,
         "neutral": 2
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "JPM": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Grupo Financiero Galicia (GGAL) Stock Gets Fair Value Trim After Analyst Target \" (Simply Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Is the Stock Market Overvalued? 5 Cheap Stocks According to Hedge Funds\" (Insider Monkey, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11916,26 +11916,26 @@
       },
       "headlines": [
         {
-          "title": "Grupo Financiero Galicia (GGAL) Stock Gets Fair Value Trim After Analyst Target Cuts",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/grupo-financiero-galicia-ggal-stock-150755718.html",
+          "title": "Is the Stock Market Overvalued? 5 Cheap Stocks According to Hedge Funds",
+          "publisher": "Insider Monkey",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/stock-market-overvalued-5-cheap-213021714.html",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "HP Stock Is Up 7 Straight Days and 23% Above Analysts’ Average Target. Time to Take Profits?",
+          "title": "DoorDash Needs $13 Billion in Cash for Instacart. It Has $6 Billion",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/hp-stock-is-up-7-straight-days-and-23-above-analysts-average-target-time-to-take-profits/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/doordash-needs-13-billion-in-cash-for-instacart-it-has-6-billion/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "JPMorgan Chase (JPM) Opens Kinexys Blockchain Payments To Banks In Japan",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/crypto/articles/jpmorgan-chase-jpm-opens-kinexys-110632372.html",
+          "title": "19% of Anthropic’s Float Is Sold Short, Six Times SpaceX’s",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/19-of-anthropics-float-is-sold-short-six-times-spacexs/",
           "tag": "neutral",
           "matched": []
         }
@@ -11945,14 +11945,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "BRK-B": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Does Greg Abel Know Something That Wall Street Doesn't? The Berkshire Hathaway C\" (Motley Fool, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Apple and Warren Buffett's Berkshire Hathaway were the AI trade's best hedges in\" (Yahoo Finance, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -11960,26 +11960,26 @@
       },
       "headlines": [
         {
-          "title": "Does Greg Abel Know Something That Wall Street Doesn't? The Berkshire Hathaway CEO Is Piling Into a Classically Cycical Stock As Investors Begin to Worry About the Economy",
-          "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/does-greg-abel-know-something-that-wall-street-doesn-t-the-berkshire-hathaway-ceo-is-piling-into-a-classically-cycical-stock-as-some-investors-begin-to-worry-about-the-economy/",
+          "title": "Apple and Warren Buffett's Berkshire Hathaway were the AI trade's best hedges in 2026: Chart of the Day",
+          "publisher": "Yahoo Finance",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/article/apple-and-warren-buffetts-berkshire-hathaway-were-the-ai-trades-best-hedges-in-2026-chart-of-the-day-140000019.html",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Warren Buffett Said This Is the Best Investment for Most People, and It Could Turn $500 per Month Into $1.7 Million",
+          "title": "Alphabet vs. Apple: Which Warren Buffett Stock Is the Better Buy for 2027?",
           "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/warren-buffett-said-this-is-the-best-investment-for-most-people-and-it-could-turn-usd500-per-month-into-usd1-7-million/",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/alphabet-vs-apple-which-warren-buffett-stock-is-the-better-buy-for-2027/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Berkshire Hathaway (BRK.B) Stock Still Looks Undervalued Following Its 96% Run",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/berkshire-hathaway-brk-b-stock-190711771.html",
+          "title": "Does Greg Abel Know Something Wall Street Doesn’t? Berkshire Hathaway’s Buying a Stock Just 13% of Analysts Rate a Buy.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/does-greg-abel-know-something-wall-street-doesnt-berkshire-hathaways-buying-a-stock-just-13-of-analysts-rate-a-buy/",
           "tag": "neutral",
           "matched": []
         }
@@ -11989,14 +11989,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "V": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"PayPal Stock at 11 Times Earnings, Below a Rejected Buyout Price: Is It a Bargai\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"S&P Global vs. Visa: Which Financial Stock Is a Better Buy for 2027?\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -12004,26 +12004,26 @@
       },
       "headlines": [
         {
+          "title": "S&P Global vs. Visa: Which Financial Stock Is a Better Buy for 2027?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/coverage/better-buy/2026/12/26/s-and-p-global-vs-visa-which-financial-stock-is-a-better-buy-for-2027/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Jamie Dimon Warns “a Lot of Cards Are Canceled” Under Trump’s 10% Rate Cap. That’s Bad News for JPMorgan",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/jamie-dimon-warns-a-lot-of-cards-are-canceled-under-trumps-10-rate-cap-thats-bad-news-for-jpmorgan?ref=yahoofinance&tlnk=yf-261226-634p2x34",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
           "title": "PayPal Stock at 11 Times Earnings, Below a Rejected Buyout Price: Is It a Bargain?",
           "publisher": "24/7 Wall St.",
           "date": "2026-12-25",
           "url": "https://247wallst.com/investing/2026/12/25/paypal-stock-at-11-times-earnings-below-a-rejected-buyout-price-is-it-a-bargain/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "A $12 Billion Fund Has 22% of Its Stock Portfolio in Mastercard. Shares Have Climbed 24% Since Sept. 30",
-          "publisher": "TIKR",
-          "date": "2026-12-25",
-          "url": "https://www.tikr.com/blog/a-12-billion-fund-has-22-of-its-stock-portfolio-in-mastercard-shares-have-climbed-19-since-sept-30?ref=yahoofinance&tlnk=yf-261225-83q46mhh",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "2 Dividend Stocks to Buy Now and Never Sell",
-          "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/2-dividend-stocks-to-buy-now-and-never-sell/",
           "tag": "neutral",
           "matched": []
         }
@@ -12033,14 +12033,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "MA": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"PayPal Stock at 11 Times Earnings, Below a Rejected Buyout Price: Is It a Bargai\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"What Mastercard (MA) Doubters Overlooked\" (Simply Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -12048,26 +12048,26 @@
       },
       "headlines": [
         {
-          "title": "PayPal Stock at 11 Times Earnings, Below a Rejected Buyout Price: Is It a Bargain?",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/paypal-stock-at-11-times-earnings-below-a-rejected-buyout-price-is-it-a-bargain/",
+          "title": "What Mastercard (MA) Doubters Overlooked",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/mastercard-ma-doubters-overlooked-130838483.html",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "A $12 Billion Fund Has 22% of Its Stock Portfolio in Mastercard. Shares Have Climbed 24% Since Sept. 30",
+          "title": "Jamie Dimon Warns “a Lot of Cards Are Canceled” Under Trump’s 10% Rate Cap. That’s Bad News for JPMorgan",
           "publisher": "TIKR",
-          "date": "2026-12-25",
-          "url": "https://www.tikr.com/blog/a-12-billion-fund-has-22-of-its-stock-portfolio-in-mastercard-shares-have-climbed-19-since-sept-30?ref=yahoofinance&tlnk=yf-261225-83q46mhh",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/jamie-dimon-warns-a-lot-of-cards-are-canceled-under-trumps-10-rate-cap-thats-bad-news-for-jpmorgan?ref=yahoofinance&tlnk=yf-261226-634p2x34",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Visa and Mastercard Stocks Just Hit Records in a Quarter When the S&P 500 Is Down",
-          "publisher": "24/7 Wall St.",
+          "title": "Should You Buy Amazon Stock After U.S. Retailers' Fastest Holiday Sales Growth Since 2022?",
+          "publisher": "Motley Fool",
           "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/visa-and-mastercard-stocks-just-hit-records-in-a-quarter-when-the-sp-500-is-down/",
+          "url": "https://www.fool.com/investing/2026/12/25/should-you-buy-amazon-stock-after-u-s-retailers-fastest-holiday-sales-growth-since-2022/",
           "tag": "neutral",
           "matched": []
         }
@@ -12077,20 +12077,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "GS": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Is Goldman Sachs Equal Weight U.S. Large Cap Equity ETF (GSEW) a Strong ETF Righ\" (Zacks, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Oppenheimer Upgraded Goldman Sachs (GS), but Flagged One Risk\" (Insider Monkey, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Oppenheimer Upgraded Goldman Sachs (GS), but Flagged One Risk",
+          "publisher": "Insider Monkey",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oppenheimer-upgraded-goldman-sachs-gs-213018220.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Low Volatility Stocks For Higher Rates With Goldman Sachs In Focus",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/low-volatility-stocks-higher-rates-110734626.html",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Is Goldman Sachs Equal Weight U.S. Large Cap Equity ETF (GSEW) a Strong ETF Right Now?",
           "publisher": "Zacks",
@@ -12098,22 +12114,6 @@
           "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-equal-weight-u-102002716.html",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Petco (WOOF) Stock Fair Value Moves Lower After Cautious Analyst Target Cuts",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/petco-woof-stock-fair-value-090917331.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Goldman Sachs (GS) Faces a Dealmaking Slowdown as Hedge Fund Ownership Rises",
-          "publisher": "Insider Monkey",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-gs-faces-dealmaking-021737879.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12121,14 +12121,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "LLY": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"This 1 Stock Hasn’t Had a Down Year Since 2008\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Looking back 2026: Business\" (The Lebanon Reporter, Ind., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -12136,26 +12136,26 @@
       },
       "headlines": [
         {
-          "title": "This 1 Stock Hasn’t Had a Down Year Since 2008",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/this-1-stock-hasnt-had-a-down-year-since-2008/",
+          "title": "Looking back 2026: Business",
+          "publisher": "The Lebanon Reporter, Ind.",
+          "date": "2026-12-26",
+          "url": "https://www.reporter.net/news/looking-back-2026-business/article_4f599284-6ef2-4850-9e60-0fee110770c8.html",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "5 Stocks That Will Make You Rich Over the Next 5 Years",
-          "publisher": "Insider Monkey",
+          "title": "Not Eli Lilly. Not Novo Nordisk. This Could Be the Biggest Winner of the Next Wave of Obesity Drugs",
+          "publisher": "Motley Fool",
           "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/5-stocks-rich-over-next-021021479.html",
+          "url": "https://www.fool.com/investing/2026/12/25/not-eli-lilly-not-novo-nordisk-this-could-be-the-biggest-winner-of-the-next-wave-of-obesity-drugs/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "What HIMS Stock Needs to Rebound in 2027",
-          "publisher": "TipRanks",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/healthcare/articles/hims-stock-needs-rebound-2027-221918015.html",
+          "title": "What Eli Lilly (LLY) Bulls Got Right",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-25",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/eli-lilly-lly-bulls-got-210746027.html",
           "tag": "neutral",
           "matched": []
         }
@@ -12165,20 +12165,28 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "NVO": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"What HIMS Stock Needs to Rebound in 2027\" (TipRanks, 2026-12-24)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Not Eli Lilly. Not Novo Nordisk. This Could Be the Biggest Winner of the Next Wa\" (Motley Fool, 2026-12-25)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Not Eli Lilly. Not Novo Nordisk. This Could Be the Biggest Winner of the Next Wave of Obesity Drugs",
+          "publisher": "Motley Fool",
+          "date": "2026-12-25",
+          "url": "https://www.fool.com/investing/2026/12/25/not-eli-lilly-not-novo-nordisk-this-could-be-the-biggest-winner-of-the-next-wave-of-obesity-drugs/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "What HIMS Stock Needs to Rebound in 2027",
           "publisher": "TipRanks",
@@ -12194,14 +12202,6 @@
           "url": "https://www.fool.com/investing/2026/12/24/novo-nordisk-s-new-weight-loss-drug-is-here-is-the-stock-finally-a-buy/",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "European Equities Traded in the US as American Depositary Receipts Rise Thursday",
-          "publisher": "MT Newswires",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/european-equities-traded-us-american-161834056.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12209,14 +12209,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "JNJ": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"What Is Johnson & Johnson (JNJ) Signaling With Its New Blood Cancer Data?\" (Simply Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"He Inherited Family Money, Wrote Science Fiction in Tahiti and Set One Goal in 1\" (24/7 Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -12224,26 +12224,26 @@
       },
       "headlines": [
         {
-          "title": "What Is Johnson & Johnson (JNJ) Signaling With Its New Blood Cancer Data?",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/healthcare/articles/johnson-johnson-jnj-signaling-blood-220709664.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "If a Stock Market Crash Is Coming, These 3 Healthcare Stocks Are the Smartest Places to Hide",
-          "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/if-a-stock-market-crash-is-coming-these-3-healthcare-stocks-are-the-smartest-place-to-hide/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "4 Dividend Stocks That Have Paid Retirees Through Every Recession Since 2000",
+          "title": "He Inherited Family Money, Wrote Science Fiction in Tahiti and Set One Goal in 1995: Live on His Dividends. They Paid About $14,200 That Year and $86,600 in 2017",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/4-dividend-stocks-that-have-paid-retirees-through-every-recession-since-2000/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/personal-finance/2026/12/26/he-inherited-family-money-wrote-science-fiction-in-tahiti-and-set-one-goal-in-1995-live-on-his-dividends-they-paid-about-14200-that-year-and-86600-in-2017/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Need $3,200 a Month When You Retire at 65? Here’s How Much You Need in Your Portfolio.",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/need-3200-a-month-when-you-retire-at-65-heres-how-much-you-need-in-your-portfolio/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "AT&T or Johnson & Johnson: I Can Only Pick One Dividend Stock for the Next 10 Years. Here’s Mine",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/att-or-johnson-johnson-i-can-only-pick-one-dividend-stock-for-the-next-10-years-heres-mine?ref=yahoofinancedividend&tlnk=yf-261226-vf2v2g4x",
           "tag": "neutral",
           "matched": []
         }
@@ -12253,20 +12253,28 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "ABBV": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"If a Stock Market Crash Is Coming, These 3 Healthcare Stocks Are the Smartest Pl\" (Motley Fool, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Here’s How Many AbbVie Shares You’d Need to Own to Collect $10,000 in Yearly Div\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Here’s How Many AbbVie Shares You’d Need to Own to Collect $10,000 in Yearly Dividends",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/how-many-abbvie-shares-need-own-collect-10000-yearly-dividends/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "If a Stock Market Crash Is Coming, These 3 Healthcare Stocks Are the Smartest Places to Hide",
           "publisher": "Motley Fool",
@@ -12282,14 +12290,6 @@
           "url": "https://finance.yahoo.com/markets/stocks/articles/abbvie-inc-abbv-attracting-investor-130006980.html",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "AbbVie (ABBV) Could Be 6% Undervalued On FDA Resubmission News",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/healthcare/articles/abbvie-abbv-could-6-undervalued-220936643.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12297,20 +12297,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "PFE": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Billionaire Prem Watsa Added 672,000 Shares of 2 Dividend Stocks That Could Gene\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Where Will Pfizer Stock Be in 12 Months?\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Where Will Pfizer Stock Be in 12 Months?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/where-will-pfizer-stock-be-in-12-months/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "A 65-Year-Old With $350,000 in Broadstone Net Lease, Kraft Heinz and Pfizer Collects $1,877 a Month in Dividends. How Safe Is Each Check?",
+          "publisher": "TIKR",
+          "date": "2026-12-25",
+          "url": "https://www.tikr.com/blog/a-65-year-old-with-350000-in-broadstone-net-lease-kraft-heinz-and-pfizer-collects-1930-a-month-in-dividends-how-safe-is-each-check?ref=yahoofinancedividend&tlnk=yf-261225-49x83wch",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Billionaire Prem Watsa Added 672,000 Shares of 2 Dividend Stocks That Could Generate $6.8 Million a Year for His Company",
           "publisher": "24/7 Wall St.",
@@ -12318,22 +12334,6 @@
           "url": "https://247wallst.com/investing/2026/12/25/billionaire-prem-watsa-added-672000-shares-of-2-dividend-stocks-that-could-generate-6-8-million-a-year-for-his-company/",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Medicus Pharma (MDCX) Stock Fair Value Falls After Mixed Analyst Target Cuts",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/medicus-pharma-mdcx-stock-fair-031026780.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "A $300,000 Portfolio in Pfizer, Plains All American and Kraft Heinz Pays $19,730 a Year in Dividends. Here’s What Happens if One Cuts",
-          "publisher": "TIKR",
-          "date": "2026-12-24",
-          "url": "https://www.tikr.com/blog/a-300000-portfolio-in-pfizer-plains-all-american-and-kraft-heinz-pays-20337-a-year-in-dividends-heres-what-happens-if-one-cuts?ref=yahoofinancedividend&tlnk=yf-261224-h6jqrvq9",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12341,20 +12341,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "MRNA": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"The Biggest AI Opportunity Since 2023 May Be in Healthcare: 3 Stocks to Watch No\" (MarketBeat, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Moderna (MRNA) Cut Propionic Acidemia Crises 54% In A Pivotal Study\" (Simply Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Moderna (MRNA) Cut Propionic Acidemia Crises 54% In A Pivotal Study",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/healthcare/articles/moderna-mrna-cut-propionic-acidemia-130832912.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Moderna Is Up 712.9% in 2026 With a June 28 FDA Date Ahead: Take Profits, or Buy More?",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/moderna-is-up-712-9-in-2026-with-a-june-28-fda-date-ahead-take-profits-or-buy-more?ref=yahoofinance&tlnk=yf-261226-wcvgp74h",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "The Biggest AI Opportunity Since 2023 May Be in Healthcare: 3 Stocks to Watch Now",
           "publisher": "MarketBeat",
@@ -12362,22 +12378,6 @@
           "url": "https://www.marketbeat.com/articles/the-biggest-ai-opportunity-since-2023-may-be-in-healthcare-3-stocks-to-watch-now/?utm_source=yahoofinance&utm_medium=yahoofinance",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "The FDA Gives Moderna’s Cancer Vaccine Priority Review. After the S&P 500’s Best Run of 2026, Is It Priced In?",
-          "publisher": "TIKR",
-          "date": "2026-12-25",
-          "url": "https://www.tikr.com/blog/the-fda-gives-modernas-cancer-vaccine-priority-review-after-the-sp-500s-best-run-of-2026-is-it-priced-in?ref=yahoofinance&tlnk=yf-261225-m847qfmj",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Moderna Just Reported Its Third Win in 8 Days, and Its 751% Year Still Sent Investors a Warning. Here’s What It Means for a 67-Year-Old Who Put $10,000 In at the 2021 Peak",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/moderna-just-reported-its-third-win-in-8-days-and-its-751-year-still-sent-investors-a-warning-heres-what-it-means-for-a-67-year-old-who-put-10000-in-at-the-2021-peak/",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12385,20 +12385,28 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "VRTX": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Here is What to Know Beyond Why Vertex Pharmaceuticals Incorporated (VRTX) is a \" (Zacks, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Wall Street's 2027 Wish List: 3 Healthcare Stocks Worth Unwrapping Now\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Wall Street's 2027 Wish List: 3 Healthcare Stocks Worth Unwrapping Now",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/wall-street-s-2027-wish-list-3-healthcare-stocks-worth-unwrapping-now/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Here is What to Know Beyond Why Vertex Pharmaceuticals Incorporated (VRTX) is a Trending Stock",
           "publisher": "Zacks",
@@ -12414,14 +12422,6 @@
           "url": "https://247wallst.com/investing/2026/12/24/viatris-stock-is-up-57-in-2026-and-now-it-has-a-non-opioid-painkiller/",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "UBS Names 5 Top Pharma and Biotech Stocks for 2027",
-          "publisher": "GuruFocus.com",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/healthcare/articles/ubs-names-5-top-pharma-173818838.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12429,7 +12429,7 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "REGN": {
@@ -12473,20 +12473,28 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "GILD": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Meet the Dividend Stock Delivering Its Best Growth in More Than a Decade\" (Motley Fool, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Gilead Sciences (GILD), What Is Behind The Fresh Attention?\" (Simply Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Gilead Sciences (GILD), What Is Behind The Fresh Attention?",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/healthcare/articles/gilead-sciences-gild-behind-fresh-060604768.html",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Meet the Dividend Stock Delivering Its Best Growth in More Than a Decade",
           "publisher": "Motley Fool",
@@ -12502,14 +12510,6 @@
           "url": "https://finance.yahoo.com/healthcare/articles/5-big-pharma-stocks-poised-130500969.html",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "How Many Shares of Merck, Gilead Sciences or Amgen Pay $1,000 a Month in Dividends?",
-          "publisher": "TIKR",
-          "date": "2026-12-24",
-          "url": "https://www.tikr.com/blog/how-many-shares-of-merck-gilead-sciences-or-amgen-pay-1000-a-month-in-dividends?ref=yahoofinancedividend&tlnk=yf-261224-gfh2h964",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12517,7 +12517,7 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "BIIB": {
@@ -12561,58 +12561,61 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "COST": {
       "ai_mode": "rule-based",
-      "label": "review",
-      "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Most major retailers are closed on Christmas, but not these\" (TheStreet, 2026-12-25)",
+      "label": "structural",
+      "confidence": "medium",
+      "summary": "구조적 훼손 키워드(chapter 11, bankruptcy) 감지 — \"Costco and Nordstrom supplier files for Chapter 11 bankruptcy\" (TheStreet, 2026-12-26)",
       "lines": {
-        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
-        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "business_intact": "구조적 훼손 키워드 감지 — 본업 지속성 확인 필요 (기사 기반 예비 추정)",
+        "cause_temporary": "일시적 이벤트로 보기 어려운 키워드 — 원인·지속성 점검 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
         {
-          "title": "Most major retailers are closed on Christmas, but not these",
+          "title": "Costco and Nordstrom supplier files for Chapter 11 bankruptcy",
           "publisher": "TheStreet",
-          "date": "2026-12-25",
-          "url": "https://www.thestreet.com/retail/stores-open-closed-christmas-2026",
+          "date": "2026-12-26",
+          "url": "https://www.thestreet.com/retail/costco-and-nordstrom-supplier-savvy-cie-files-for-chapter-11-bankruptcy",
+          "tag": "structural",
+          "matched": [
+            "chapter 11",
+            "bankruptcy"
+          ]
+        },
+        {
+          "title": "Costco's $489 million windfall is showing up in shopping carts",
+          "publisher": "TheStreet",
+          "date": "2026-12-26",
+          "url": "https://www.thestreet.com/investing/costcos-489-million-windfall-is-showing-up-in-shopping-carts",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Michael Burry Is Now Short Costco and Apple. Wall Street’s Safest Stocks Have a Valuation Problem",
-          "publisher": "TIKR",
-          "date": "2026-12-25",
-          "url": "https://www.tikr.com/blog/michael-burry-is-now-short-costco-and-apple-wall-streets-safest-stocks-have-a-valuation-problem?ref=yahoofinance&tlnk=yf-261225-gr9m6j97",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Costco gives members a whole new way to shop",
-          "publisher": "TheStreet",
-          "date": "2026-12-24",
-          "url": "https://www.thestreet.com/retail/costco-adds-doordash-uber-eats-partners-reshapes-member-experience",
+          "title": "The 4 Best Stocks to Hold If the Market Gets Rough in 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/the-4-best-stocks-to-hold-if-the-market-gets-rough-in-2027/",
           "tag": "neutral",
           "matched": []
         }
       ],
       "counts": {
-        "structural": 0,
+        "structural": 1,
         "temporary": 0,
-        "neutral": 3
+        "neutral": 2
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "WMT": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"MAKSY vs. WMT: Which Stock Is the Better Value Option?\" (Zacks, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Here's How Many Shares of Walmart You'd Need for $1,000 in Yearly Dividends\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -12620,26 +12623,26 @@
       },
       "headlines": [
         {
-          "title": "MAKSY vs. WMT: Which Stock Is the Better Value Option?",
-          "publisher": "Zacks",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/maksy-vs-wmt-stock-better-154003411.html",
+          "title": "Here's How Many Shares of Walmart You'd Need for $1,000 in Yearly Dividends",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/how-many-shares-walmart-need-for-1000-yearly-dividends/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Most major retailers are closed on Christmas, but not these",
-          "publisher": "TheStreet",
-          "date": "2026-12-25",
-          "url": "https://www.thestreet.com/retail/stores-open-closed-christmas-2026",
+          "title": "MLB Labor Dispute Threatens 2027 Baseball Season",
+          "publisher": "Bloomberg",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/video/mlb-labor-dispute-threatens-2027-145111925.html",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "Michael Burry Is Now Short Costco and Apple. Wall Street’s Safest Stocks Have a Valuation Problem",
-          "publisher": "TIKR",
-          "date": "2026-12-25",
-          "url": "https://www.tikr.com/blog/michael-burry-is-now-short-costco-and-apple-wall-streets-safest-stocks-have-a-valuation-problem?ref=yahoofinance&tlnk=yf-261225-gr9m6j97",
+          "title": "Walmart Is a Top-10 Holding in Vanguard's Value ETF. Is the Stock Still a Value?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/walmart-is-a-top-10-holding-in-vanguards-value-etf-is-the-stock-still-a-value/",
           "tag": "neutral",
           "matched": []
         }
@@ -12649,20 +12652,38 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "KO": {
       "ai_mode": "rule-based",
-      "label": "review",
+      "label": "temporary",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Michael Burry Is Now Short Costco and Apple. Wall Street’s Safest Stocks Have a \" (TIKR, 2026-12-25)",
+      "summary": "일시적 이벤트 키워드(weather) 감지 — \"Market Volatility Is Accelerating as the Year Nears a Close. 3 Consumer Stocks T\" (Motley Fool, 2026-12-25)",
       "lines": {
-        "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
-        "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
+        "business_intact": "기사상 구조적 훼손 키워드 없음 — 본업 지속 여부는 공시로 확인 (기사 기반 예비 추정)",
+        "cause_temporary": "일시적 이벤트 키워드 감지 — 해소 여부 추적 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "3 Reasons to Buy Coca-Cola Stock Before 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-25",
+          "url": "https://www.fool.com/investing/2026/12/25/3-reasons-to-buy-coca-cola-stock-before-2027/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Market Volatility Is Accelerating as the Year Nears a Close. 3 Consumer Stocks That Have What It Takes to Weather the Storm.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-25",
+          "url": "https://www.fool.com/investing/2026/12/25/market-volatility-is-accelerating-as-the-year-nears-a-close-3-consumer-stocks-that-have-what-it-takes-to-weather-the-storm/",
+          "tag": "temporary",
+          "matched": [
+            "weather"
+          ]
+        },
         {
           "title": "Michael Burry Is Now Short Costco and Apple. Wall Street’s Safest Stocks Have a Valuation Problem",
           "publisher": "TIKR",
@@ -12670,43 +12691,35 @@
           "url": "https://www.tikr.com/blog/michael-burry-is-now-short-costco-and-apple-wall-streets-safest-stocks-have-a-valuation-problem?ref=yahoofinance&tlnk=yf-261225-gr9m6j97",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Here's How Many Shares of Coca-Cola You'd Need for $10,000 in Yearly Dividends",
-          "publisher": "Motley Fool",
-          "date": "2026-12-24",
-          "url": "https://www.fool.com/investing/2026/12/24/here-s-how-many-shares-of-coca-cola-you-d-need-for-usd10-000-in-yearly-dividends/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "The Ultimate Set-It-and-Forget-It Dividend Stock for 2027",
-          "publisher": "Motley Fool",
-          "date": "2026-12-24",
-          "url": "https://www.fool.com/investing/2026/12/24/the-ultimate-set-it-and-forget-it-dividend-stock-for-2027/",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
         "structural": 0,
-        "temporary": 0,
-        "neutral": 3
+        "temporary": 1,
+        "neutral": 2
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "MCD": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Starbucks Is About to Beat McDonald’s Stock for the First Time Since 2020\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"McDonald’s (MCD) Stock Could Be 29% Overvalued Despite Upgrade Pushback\" (Simply Wall St., 2026-12-25)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "McDonald’s (MCD) Stock Could Be 29% Overvalued Despite Upgrade Pushback",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-25",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/mcdonald-mcd-stock-could-29-210714418.html",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Starbucks Is About to Beat McDonald’s Stock for the First Time Since 2020",
           "publisher": "24/7 Wall St.",
@@ -12722,14 +12735,6 @@
           "url": "https://www.tikr.com/blog/chipotle-bought-back-2-1-billion-of-stock-in-2026-now-it-wants-1-3-billion-more?ref=yahoofinance&tlnk=yf-261225-77f86457",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Here's How Much McDonald's Stock You Would Need to Collect $1,200 in Dividends in 2027",
-          "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/here-s-how-much-mcdonald-s-stock-you-would-need-to-collect-usd1-200-in-dividends-in-2027/",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12737,20 +12742,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "NKE": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Nike (NKE) Stock Still Looks Undervalued As Cash Flow Recovers\" (Simply Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"A $1,500,000 Portfolio in Nike, Newell Brands and Prudential Pays $75,521 a Year\" (TIKR, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "A $1,500,000 Portfolio in Nike, Newell Brands and Prudential Pays $75,521 a Year in Dividends. Here’s What Happens if One Cuts",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/a-1500000-portfolio-in-nike-newell-brands-and-prudential-pays-76934-a-year-in-dividends-heres-what-happens-if-one-cuts?ref=yahoofinancedividend&tlnk=yf-261226-vprr78j9",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Nike or Nexstar Media: The One Dividend Stock I’d Hold for the Next 20 Years",
+          "publisher": "TIKR",
+          "date": "2026-12-26",
+          "url": "https://www.tikr.com/blog/nike-or-nexstar-media-the-one-dividend-stock-id-hold-for-the-next-20-years?ref=yahoofinancedividend&tlnk=yf-261226-vqvmg39c",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Nike (NKE) Stock Still Looks Undervalued As Cash Flow Recovers",
           "publisher": "Simply Wall St.",
@@ -12758,22 +12779,6 @@
           "url": "https://finance.yahoo.com/markets/stocks/articles/nike-nke-stock-still-looks-131019794.html",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "NIKE’s Epic 47% 2026 Downturn Continues: This Respected Wall Street Desk Predicts 80% Gains From Here",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/investing/2026/12/25/nikes-epic-47-2026-downturn-continues-this-respected-wall-street-desk-predicts-80-gains-from-here/",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "LeBron James Sticks With Nike After Kevin Durant's Exit",
-          "publisher": "GuruFocus.com",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/media-advertising/articles/lebron-james-sticks-nike-kevin-173737342.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12781,20 +12786,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "XOM": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Halliburton Stock Is Up 7 Days in a Row and Still 29% Off Its High. Buy the Dip?\" (24/7 Wall St., 2026-12-24)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Is the Stock Market Overvalued? 5 Cheap Stocks According to Hedge Funds\" (Insider Monkey, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Is the Stock Market Overvalued? 5 Cheap Stocks According to Hedge Funds",
+          "publisher": "Insider Monkey",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/stock-market-overvalued-5-cheap-213021714.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Need $3,200 a Month When You Retire at 65? Here’s How Much You Need in Your Portfolio.",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/need-3200-a-month-when-you-retire-at-65-heres-how-much-you-need-in-your-portfolio/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Halliburton Stock Is Up 7 Days in a Row and Still 29% Off Its High. Buy the Dip?",
           "publisher": "24/7 Wall St.",
@@ -12802,22 +12823,6 @@
           "url": "https://247wallst.com/investing/2026/12/24/halliburton-stock-is-up-7-days-in-a-row-and-still-29-off-its-high-buy-the-dip/",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Why ExxonMobil's Low Debt Matters in a Volatile Energy Market",
-          "publisher": "Zacks",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/energy/articles/why-exxonmobils-low-debt-matters-141400776.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "4 Integrated Energy Stocks Backed by Favorable Industry Trends",
-          "publisher": "Zacks",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/energy/articles/4-integrated-energy-stocks-backed-132600454.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12825,20 +12830,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "CVX": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Oil Majors Face Growing Investor Interest in New Projects as Combined Cash Holdi\" (InvestorsHub, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/coverage/better-buy/2026/12/26/chevron-vs-enbridge-which-energy-stock-is-a-better-buy-for-2027/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Chevron or Ingredion: I Can Only Pick One Dividend Stock for the Next 20 Years. Here’s Mine",
+          "publisher": "TIKR",
+          "date": "2026-12-25",
+          "url": "https://www.tikr.com/blog/chevron-or-ingredion-i-can-only-pick-one-dividend-stock-for-the-next-20-years-heres-mine?ref=yahoofinancedividend&tlnk=yf-261225-7j9256gx",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Oil Majors Face Growing Investor Interest in New Projects as Combined Cash Holdings Reach $138.6 Billion",
           "publisher": "InvestorsHub",
@@ -12846,22 +12867,6 @@
           "url": "https://investorshub.advfn.com/market-news/article/42228/oil-majors-face-growing-investor-interest-in-new-projects-as-combined-cash-holdings-reach-138-6-billion",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Chevron (CVX) Could Be 50% Undervalued On Kazakhstan Gas Deal News",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/energy/articles/chevron-cvx-could-50-undervalued-001144319.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Newell Brands or Chevron: The One Dividend Stock I’d Hold for the Next 20 Years",
-          "publisher": "TIKR",
-          "date": "2026-12-24",
-          "url": "https://www.tikr.com/blog/newell-brands-or-chevron-the-one-dividend-stock-id-hold-for-the-next-20-years?ref=yahoofinancedividend&tlnk=yf-261224-24jph2wv",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12869,14 +12874,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "CAT": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Caterpillar (CAT) Could Be a Hidden AI Winner as Data Center Demand Surges\" (Insider Monkey, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Billionaire Bill Gates’ Foundation Saw $1.6 Billion Disappear From a Single Stoc\" (24/7 Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -12884,26 +12889,26 @@
       },
       "headlines": [
         {
-          "title": "Caterpillar (CAT) Could Be a Hidden AI Winner as Data Center Demand Surges",
-          "publisher": "Insider Monkey",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/technology/ai/articles/caterpillar-cat-could-hidden-ai-021255530.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "The Zacks Analyst Blog Highlights Caterpillar, Komatsu and Deere & Co",
-          "publisher": "Zacks",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/zacks-analyst-blog-highlights-caterpillar-141200847.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Last Shopping Day Before Christmas: 4 Dirt-Cheap Dividend Stocks Wall Street Is Quietly Buying",
+          "title": "Billionaire Bill Gates’ Foundation Saw $1.6 Billion Disappear From a Single Stock in Just 3 Months",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-24",
-          "url": "https://247wallst.com/investing/2026/12/24/last-shopping-day-before-christmas-4-dirt-cheap-dividend-stocks-wall-street-is-quietly-buying/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/billionaire-bill-gates-foundation-saw-1-6-billion-disappear-from-a-single-stock-in-just-3-months/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Caterpillar (CAT) Deepens Its AI Machinery Push",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/technology/ai/articles/caterpillar-cat-deepens-ai-machinery-140641706.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "Should Record Q3 Results Require Action From Caterpillar (CAT) Investors?",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/record-q3-results-require-action-130838727.html",
           "tag": "neutral",
           "matched": []
         }
@@ -12913,20 +12918,28 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "LMT": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Boeing, RTX Rake Up Multi-Million-Dollar Contracts — But Ondas Is The Standout P\" (Stocktwits, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Would You Pay 9X Sales for a Defense Stock? Because This Private Equity Firm Jus\" (Motley Fool, 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Would You Pay 9X Sales for a Defense Stock? Because This Private Equity Firm Just Did.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-26",
+          "url": "https://www.fool.com/investing/2026/12/26/would-you-pay-9x-sales-for-a-defense-stock-because-this-private-equity-firm-just-did/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Boeing, RTX Rake Up Multi-Million-Dollar Contracts — But Ondas Is The Standout Pick This Week",
           "publisher": "Stocktwits",
@@ -12942,14 +12955,6 @@
           "url": "https://www.thestreet.com/investing/lockheed-martins-f-35-award-funding-split",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Top Stock Reports for NextEra Energy, Union Pacific & Lockheed Martin",
-          "publisher": "Zacks",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/top-stock-reports-nextera-energy-183100154.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -12957,20 +12962,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "GE": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"A $50 Billion Hedge Fund Holds 10 Stocks, but 65% Is in 3. Visa Is Up 24% Since \" (TIKR, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Will Ohio Engine Expansion Change GE Stock's Narrative\" (Simply Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Will Ohio Engine Expansion Change GE Stock's Narrative",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-26",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/ohio-engine-expansion-change-ge-200747892.html",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "He Inherited Family Money, Wrote Science Fiction in Tahiti and Set One Goal in 1995: Live on His Dividends. They Paid About $14,200 That Year and $86,600 in 2017",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/personal-finance/2026/12/26/he-inherited-family-money-wrote-science-fiction-in-tahiti-and-set-one-goal-in-1995-live-on-his-dividends-they-paid-about-14200-that-year-and-86600-in-2017/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "A $50 Billion Hedge Fund Holds 10 Stocks, but 65% Is in 3. Visa Is Up 24% Since Sept. 30",
           "publisher": "TIKR",
@@ -12978,22 +12999,6 @@
           "url": "https://www.tikr.com/blog/a-50-billion-hedge-fund-holds-10-stocks-but-65-is-in-3-visa-is-up-20-since-sept-30?ref=yahoofinance&tlnk=yf-261225-jw6wc29q",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Investors Heavily Search GE Aerospace (GE): Here is What You Need to Know",
-          "publisher": "Zacks",
-          "date": "2026-12-25",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/investors-heavily-search-ge-aerospace-130006475.html",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Boeing Stock Is Down 26% in 2026 Despite Another Dreamliner Win",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-24",
-          "url": "https://247wallst.com/investing/2026/12/24/boeing-stock-is-down-26-in-2026-despite-another-dreamliner-win/",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -13001,20 +13006,36 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "QQQ": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Invesco QQQ in 5 Years: What a $10,000 Stake Could Grow Into\" (Motley Fool, 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"Billionaire Nelson Peltz’s Firm Slashed One Financial Stock by 83% After Helping\" (24/7 Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "Billionaire Nelson Peltz’s Firm Slashed One Financial Stock by 83% After Helping Take a Rival Private",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/billionaire-nelson-peltzs-firm-slashed-one-financial-stock-by-83-after-helping-take-a-rival-private/",
+          "tag": "neutral",
+          "matched": []
+        },
+        {
+          "title": "He Swears He’ll Never Give an AI Company a Dime. His $900,000 401(k) Just Bought One Without Asking Him, and the Wrong Way Out Comes With a $120,600 Tax Bill",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/personal-finance/2026/12/26/he-swears-hell-never-give-an-ai-company-a-dime-his-900000-401k-just-bought-one-without-asking-him/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "Invesco QQQ in 5 Years: What a $10,000 Stake Could Grow Into",
           "publisher": "Motley Fool",
@@ -13022,22 +13043,6 @@
           "url": "https://www.fool.com/investing/2026/12/25/invesco-qqq-in-5-years-what-a-usd10-000-stake-could-grow-into/",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "$10,000 In A Savings Account Earned Just $37 In 2026. It Still Beat Bitcoin, Gold And Several Big Tech Stocks.",
-          "publisher": "International Business Times",
-          "date": "2026-12-25",
-          "url": "https://www.ibtimes.com/savings-account-outperformed-bitcoin-gold-nvidia-2026-3811217",
-          "tag": "neutral",
-          "matched": []
-        },
-        {
-          "title": "Exchange-Traded Funds Higher as US Equities Rise Ahead of Holiday Weekend",
-          "publisher": "MT Newswires",
-          "date": "2026-12-24",
-          "url": "https://finance.yahoo.com/markets/articles/exchange-traded-funds-higher-us-171208951.html",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -13045,20 +13050,28 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "IVV": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"VIG Pays Quarterly. WisdomTree’s $16 Billion Dividend Growth ETF Pays Every Mont\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields\" (24/7 Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
         "balance_sheet_ok": "재무제표는 이 수집기가 보지 않음 — 현금흐름·영업이익률 직접 확인"
       },
       "headlines": [
+        {
+          "title": "SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields About 3% and Has Averaged Nearly 13% a Year Since 2016",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/etf/2026/12/26/schd-doesnt-own-apple-or-nvidia-fidelitys-high-dividend-etf-owns-both-yields-about-3-and-has-averaged-nearly-13-a-year-since-2016/",
+          "tag": "neutral",
+          "matched": []
+        },
         {
           "title": "VIG Pays Quarterly. WisdomTree’s $16 Billion Dividend Growth ETF Pays Every Month and Has Averaged About 12.5% a Year Since 2013",
           "publisher": "24/7 Wall St.",
@@ -13074,14 +13087,6 @@
           "url": "https://finance.yahoo.com/markets/articles/exchange-traded-funds-higher-us-171208951.html",
           "tag": "neutral",
           "matched": []
-        },
-        {
-          "title": "Trump Says the Fed’s Rate Hikes Are a Bigger Problem Than China",
-          "publisher": "24/7 Wall St.",
-          "date": "2026-12-24",
-          "url": "https://247wallst.com/investing/2026/12/24/trump-says-the-feds-rate-hikes-are-a-bigger-problem-than-china/",
-          "tag": "neutral",
-          "matched": []
         }
       ],
       "counts": {
@@ -13089,14 +13094,14 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "SCHD": {
       "ai_mode": "rule-based",
       "label": "review",
       "confidence": "low",
-      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"He Held JEPQ in a Brokerage Account and SCHD in His Roth. Trading Their Places K\" (24/7 Wall St., 2026-12-25)",
+      "summary": "최근 기사 3건에서 구조적·일시적 키워드 미감지 — \"SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields\" (24/7 Wall St., 2026-12-26)",
       "lines": {
         "business_intact": "기사만으로 판단 불가 — 최근 공시·실적 확인 필요 (기사 기반 예비 추정)",
         "cause_temporary": "악재 원인 미분류 — 기사 원문 확인 필요 (기사 기반 예비 추정)",
@@ -13104,26 +13109,26 @@
       },
       "headlines": [
         {
-          "title": "He Held JEPQ in a Brokerage Account and SCHD in His Roth. Trading Their Places Kept His Paycheck the Same and Cut His Tax Bill About $7,100 a Year",
+          "title": "SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields About 3% and Has Averaged Nearly 13% a Year Since 2016",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/personal-finance/2026/12/25/he-held-jepq-in-a-brokerage-account-and-schd-in-his-roth-trading-their-places-kept-his-paycheck-the-same-and-cut-his-tax-bill-about-7100-a-year/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/etf/2026/12/26/schd-doesnt-own-apple-or-nvidia-fidelitys-high-dividend-etf-owns-both-yields-about-3-and-has-averaged-nearly-13-a-year-since-2016/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "The Average Social Security Check Rises to $2,170 in January. Matching It Takes About $845,000 in SCHD, $318,000 in JEPI or $202,000 in JEPQ",
+          "title": "How SCHD Could Turn a Roth IRA Into a Tax-Free Dividend Machine for Retirement",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-25",
-          "url": "https://247wallst.com/personal-finance/2026/12/25/the-average-social-security-check-rises-to-2170-in-january-matching-it-takes-about-845000-in-schd-318000-in-jepi-or-202000-in-jepq/",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/how-schd-could-turn-a-roth-ira-into-a-tax-free-dividend-machine-for-retirement/",
           "tag": "neutral",
           "matched": []
         },
         {
-          "title": "My End-of-2027 Price Estimate for Schwab's Dividend ETF After Its Big 2026 Gain",
-          "publisher": "Motley Fool",
-          "date": "2026-12-25",
-          "url": "https://www.fool.com/investing/2026/12/25/my-end-of-2027-price-estimate-for-schwab-s-dividend-etf-after-its-big-2026-gain/",
+          "title": "Need $3,200 a Month When You Retire at 65? Here’s How Much You Need in Your Portfolio.",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "url": "https://247wallst.com/investing/2026/12/26/need-3200-a-month-when-you-retire-at-65-heres-how-much-you-need-in-your-portfolio/",
           "tag": "neutral",
           "matched": []
         }
@@ -13133,7 +13138,7 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "005380": {
@@ -13177,7 +13182,7 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     },
     "000270": {
@@ -13221,7 +13226,7 @@
         "temporary": 0,
         "neutral": 3
       },
-      "as_of": "2026-12-26T07:38:19+09:00",
+      "as_of": "2026-12-27T07:31:44+09:00",
       "headline_count": 3
     }
   }
